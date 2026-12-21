@@ -1,0 +1,151 @@
+/* Общие стили всплывающих панелей (магазин, склад, рецепты) */
+.shop-panel,
+.recipe-panel,
+.inventory-panel {
+  position: fixed;
+  top: 80px;
+  width: 280px;
+  max-height: calc(100vh - 160px);
+  display: flex;
+  flex-direction: column;
+  background: rgba(20, 24, 34, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 8px;
+  z-index: 20;
+  overflow: hidden;
+}
+
+.shop-panel,
+.recipe-panel {
+  right: 12px;
+}
+
+.inventory-panel {
+  left: 12px;
+}
+
+.shop-panel.hidden,
+.recipe-panel.hidden,
+.inventory-panel.hidden {
+  display: none;
+}
+
+.panel-header,
+.shop-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.panel-header button,
+.shop-header button {
+  background: transparent;
+  color: #ffffff;
+  border: none;
+  font-size: 20px;
+  cursor: pointer;
+  padding: 0 6px;
+  line-height: 1;
+}
+
+.panel-list,
+.shop-list {
+  overflow-y: auto;
+  padding: 8px;
+  flex: 1;
+}
+
+.panel-empty {
+  color: #8a94a8;
+  font-size: 12px;
+  padding: 12px 6px;
+  text-align: center;
+}
+
+.shop-group-header {
+  color: #8a94a8;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin: 10px 0 4px;
+  padding: 0 4px;
+}
+
+.shop-group-header:first-child {
+  margin-top: 0;
+}
+
+.shop-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: #2a3244;
+  color: #e8e8e8;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 4px;
+  padding: 8px 10px;
+  margin-bottom: 4px;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.shop-item:hover {
+  background: #3a4456;
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.shop-item-selected {
+  border-color: #7ec8a0;
+  background: #35502e;
+}
+
+.shop-item-disabled,
+.shop-item:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.shop-item-name {
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+
+.shop-item-meta {
+  color: #8a94a8;
+  font-size: 11px;
+}
+
+/* Строки склада */
+.inventory-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  margin-bottom: 4px;
+  background: #2a3244;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 4px;
+  color: #e8e8e8;
+  font-size: 12px;
+}
+
+.inventory-icon {
+  font-size: 16px;
+  width: 20px;
+  text-align: center;
+}
+
+.inventory-name {
+  flex: 1;
+  font-weight: 500;
+}
+
+.inventory-qty {
+  color: #a8d8b8;
+  font-weight: 600;
+}
