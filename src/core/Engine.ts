@@ -30,7 +30,7 @@ import { HoverHint } from "./HoverHint";
 import { attachInputHandlers } from "./InputHandler";
 import { HoverTile, PlacementPreview, Renderer } from "./Renderer";
 import { findBuildingAtGrid } from "./buildingHitTest";
-import { gridToWorld, MAP_SIZE, worldToGrid } from "./iso";
+import { gridToWorld, worldToGrid } from "./iso";
 
 export class Engine {
   private canvas: HTMLCanvasElement;
@@ -88,7 +88,7 @@ export class Engine {
       const gx = Math.floor(grid.x);
       const gy = Math.floor(grid.y);
 
-      if (gx >= 0 && gx < MAP_SIZE && gy >= 0 && gy < MAP_SIZE) {
+      if (gx >= 0 && gx < this.store.mapSize && gy >= 0 && gy < this.store.mapSize) {
         hover = { gx, gy };
 
         if (this.store.placement) {
@@ -98,7 +98,7 @@ export class Engine {
             const offY = Math.floor((cfg.height - 1) / 2);
             const px = gx - offX;
             const py = gy - offY;
-            const valid = this.store.canPlaceAt(cfg.id, px, py, MAP_SIZE);
+            const valid = this.store.canPlaceAt(cfg.id, px, py, this.store.mapSize);
             ghost = { gx: px, gy: py, config: cfg, valid };
           }
         } else {
@@ -108,7 +108,13 @@ export class Engine {
       }
     }
 
-    this.renderer.render(this.store.buildings, hover, ghost, hint);
+    this.renderer.render(
+      this.store.mapSize,
+      this.store.buildings,
+      hover,
+      ghost,
+      hint,
+    );
   }
 
   private computeHint(b: WorldBuilding): HoverHint | null {
@@ -182,14 +188,14 @@ export class Engine {
     const gx = Math.floor(grid.x);
     const gy = Math.floor(grid.y);
 
-    if (gx < 0 || gx >= MAP_SIZE || gy < 0 || gy >= MAP_SIZE) return;
+    if (gx < 0 || gx >= this.store.mapSize || gy < 0 || gy >= this.store.mapSize) return;
 
     if (this.store.placement) {
       const cfg = getBuildingConfig(this.store.placement.configId);
       if (!cfg) return;
       const offX = Math.floor((cfg.width - 1) / 2);
       const offY = Math.floor((cfg.height - 1) / 2);
-      this.store.tryPlaceAt(gx - offX, gy - offY, MAP_SIZE);
+      this.store.tryPlaceAt(gx - offX, gy - offY, this.store.mapSize);
       return;
     }
 

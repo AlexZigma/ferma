@@ -1,3 +1,4 @@
+import { getNextExpansion } from "../data/map";
 import { GameStore } from "../state/GameStore";
 
 export function createTopBar(store: GameStore): HTMLElement {
@@ -20,6 +21,14 @@ export function createTopBar(store: GameStore): HTMLElement {
     store.topUpRubies(100);
   });
 
+  const expand = document.createElement("button");
+  expand.addEventListener("click", () => {
+    const next = getNextExpansion(store.mapSize);
+    if (!next) return;
+    const q = `Расширить карту до ${next.size}×${next.size} за 💎${next.costRubies}?`;
+    if (confirm(q)) store.expandMap();
+  });
+
   const reset = document.createElement("button");
   reset.textContent = "Сброс";
   reset.title = "Сбросить сохранение";
@@ -30,10 +39,15 @@ export function createTopBar(store: GameStore): HTMLElement {
   const update = (): void => {
     gold.textContent = `🪙 ${store.gold}`;
     rubies.textContent = `💎 ${store.rubies}`;
+    const next = getNextExpansion(store.mapSize);
+    expand.textContent = next
+      ? `Карта ${next.size}×${next.size} · 💎${next.costRubies}`
+      : `Карта ${store.mapSize}×${store.mapSize} (макс.)`;
+    expand.disabled = !next || store.rubies < next.costRubies;
   };
   update();
   store.subscribe(update);
 
-  bar.append(gold, rubies, topup, reset);
+  bar.append(gold, rubies, topup, expand, reset);
   return bar;
 }

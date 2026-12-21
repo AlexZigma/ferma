@@ -3,6 +3,7 @@ import { BUILDINGS, getBuildingConfig } from "../data/buildings";
 import { getCropConfig } from "../data/crops";
 import { getItemConfig } from "../data/items";
 import { getRecipeConfig } from "../data/recipes";
+import { BASE_MAP_SIZE, getNextExpansion } from "../data/map";
 import { loadFromStorage, saveToStorage } from "./SaveCodec";
 import { PlacementState, StoredPlotStage, WorldBuilding } from "./types";
 
@@ -13,6 +14,7 @@ export type StoreListener = () => void;
 export class GameStore {
   gold = 1000;
   rubies = 0;
+  mapSize = BASE_MAP_SIZE;
   inventory: Record<string, number> = {};
   buildings: WorldBuilding[] = [];
   placement: PlacementState | null = null;
@@ -26,6 +28,7 @@ export class GameStore {
     if (!loaded) return;
     if (typeof loaded.gold === "number") this.gold = loaded.gold;
     if (typeof loaded.rubies === "number") this.rubies = loaded.rubies;
+    if (typeof loaded.mapSize === "number") this.mapSize = loaded.mapSize;
     if (loaded.inventory) this.inventory = loaded.inventory;
     if (Array.isArray(loaded.buildings)) this.buildings = loaded.buildings;
     if (this.buildings.length) {
@@ -52,6 +55,7 @@ export class GameStore {
     saveToStorage({
       gold: this.gold,
       rubies: this.rubies,
+      mapSize: this.mapSize,
       inventory: this.inventory,
       buildings: this.buildings,
     });
@@ -115,6 +119,15 @@ export class GameStore {
     if (amount <= 0) return;
     this.rubies += amount;
     this.commit();
+  }
+
+  expandMap(): boolean {
+    const next = getNextExpansion(this.mapSize);
+    if (!next || this.rubies < next.costRubies) return false;
+    this.rubies -= next.costRubies;
+    this.mapSize = next.size;
+    this.commit();
+    return true;
   }
 
   startPlacement(configId: string): boolean {
@@ -317,6 +330,7 @@ export class GameStore {
   reset(): void {
     this.gold = 1000;
     this.rubies = 0;
+    this.mapSize = BASE_MAP_SIZE;
     this.inventory = {};
     this.buildings = [];
     this.placement = null;

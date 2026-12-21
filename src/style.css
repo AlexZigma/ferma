@@ -127,3 +127,17 @@ body,
   font-size: 13px;
   font-weight: 600;
 }
+
+.top-bar button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.ready-badge {
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 8px;
+  background: #c09828;
+  color: #1a1f2e;
+  font-weight: 700;
+}

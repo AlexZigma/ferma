@@ -10,8 +10,9 @@ import { getPlotStage, getPlotVisualConfig } from "../systems/PlotSystem";
 import { drawBuilding } from "./BuildingVisuals";
 import { Camera } from "./Camera";
 import { drawHoverHint, HoverHint } from "./HoverHint";
+import { drawProgressBar } from "./ProgressBars";
 import { compareByDepth } from "./buildingHitTest";
-import { gridToWorld, MAP_SIZE, TILE_HEIGHT, TILE_WIDTH } from "./iso";
+import { gridToWorld, TILE_HEIGHT, TILE_WIDTH } from "./iso";
 
 export interface HoverTile {
   gx: number;
@@ -48,6 +49,7 @@ export class Renderer {
   }
 
   render(
+    mapSize: number,
     buildings: WorldBuilding[],
     hover: HoverTile | null,
     ghost: PlacementPreview | null,
@@ -60,8 +62,8 @@ export class Renderer {
     ctx.fillStyle = "#1a1f2e";
     ctx.fillRect(0, 0, cw, ch);
 
-    for (let gy = 0; gy < MAP_SIZE; gy++) {
-      for (let gx = 0; gx < MAP_SIZE; gx++) {
+    for (let gy = 0; gy < mapSize; gy++) {
+      for (let gx = 0; gx < mapSize; gx++) {
         this.drawTile(gx, gy, cw, ch);
       }
     }
@@ -89,6 +91,14 @@ export class Renderer {
       if (baseCfg.kind === "pen" && b.animalId) {
         this.drawAnimalEmoji(ctx, b, cfg, cw, ch);
       }
+    }
+
+    // Отдельным проходом, чтобы соседние здания не перекрывали бары.
+    for (const b of sorted) {
+      const base = getBuildingConfig(b.configId);
+      if (!base) continue;
+      const cfg = this.getVisualConfigFor(b, base);
+      drawProgressBar(ctx, this.camera, cw, ch, b, cfg);
     }
 
     if (ghost) {
