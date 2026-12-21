@@ -42,7 +42,7 @@ export function createShopPanel(store: GameStore): ShopPanelHandle {
     item.className = "shop-item";
     item.innerHTML =
       `<div class="shop-item-name">${crop.name}</div>` +
-      `<div class="shop-item-meta">🪙 ${crop.costGold} → 🪙 ${crop.rewardGold} · ${crop.growTimeSec}с</div>`;
+      `<div class="shop-item-meta">🪙 ${crop.costGold} → ${crop.yieldAmount} шт. · ${crop.growTimeSec}с</div>`;
     item.addEventListener("click", () => {
       store.selectSeed(crop.id);
       close();
@@ -97,7 +97,9 @@ export function createShopPanel(store: GameStore): ShopPanelHandle {
 
   const open = (): void => root.classList.remove("hidden");
   const close = (): void => root.classList.add("hidden");
-  const toggle = (): void => root.classList.toggle("hidden");
+  const toggle = (): void => {
+    root.classList.toggle("hidden");
+  };
 
   closeBtn.addEventListener("click", close);
 

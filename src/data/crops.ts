@@ -3,7 +3,6 @@ export interface CropConfig {
   name: string;
   costGold: number;
   growTimeSec: number;
-  rewardGold: number;
   yieldAmount: number;
 }
 
@@ -13,7 +12,6 @@ export const CROPS: CropConfig[] = [
     name: "Пшеница",
     costGold: 10,
     growTimeSec: 20,
-    rewardGold: 20,
     yieldAmount: 3,
   },
   {
@@ -21,7 +19,6 @@ export const CROPS: CropConfig[] = [
     name: "Морковь",
     costGold: 15,
     growTimeSec: 30,
-    rewardGold: 35,
     yieldAmount: 3,
   },
   {
@@ -29,7 +26,6 @@ export const CROPS: CropConfig[] = [
     name: "Кукуруза",
     costGold: 25,
     growTimeSec: 45,
-    rewardGold: 60,
     yieldAmount: 3,
   },
   {
@@ -37,7 +33,6 @@ export const CROPS: CropConfig[] = [
     name: "Помидор",
     costGold: 40,
     growTimeSec: 60,
-    rewardGold: 100,
     yieldAmount: 4,
   },
 ];

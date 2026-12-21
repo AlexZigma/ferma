@@ -12,7 +12,8 @@ import { Camera } from "./Camera";
 import { drawHoverHint, HoverHint } from "./HoverHint";
 import { drawProgressBar } from "./ProgressBars";
 import { compareByDepth } from "./buildingHitTest";
-import { gridToWorld, TILE_HEIGHT, TILE_WIDTH } from "./iso";
+import { drawTile, drawTileHighlight } from "./tiles";
+import { gridToWorld } from "./iso";
 
 export interface HoverTile {
   gx: number;
@@ -64,12 +65,14 @@ export class Renderer {
 
     for (let gy = 0; gy < mapSize; gy++) {
       for (let gx = 0; gx < mapSize; gx++) {
-        this.drawTile(gx, gy, cw, ch);
+        drawTile(ctx, this.camera, gx, gy, cw, ch);
       }
     }
 
     if (hover && !ghost) {
-      this.drawTileHighlight(
+      drawTileHighlight(
+        ctx,
+        this.camera,
         hover.gx,
         hover.gy,
         cw,
@@ -160,66 +163,5 @@ export class Renderer {
     ctx.textBaseline = "middle";
     ctx.fillText(animal.icon, s.sx, y);
     ctx.restore();
-  }
-
-  private drawTile(gx: number, gy: number, cw: number, ch: number): void {
-    const corners = this.tileCorners(gx, gy, cw, ch);
-    const ctx = this.ctx;
-    ctx.beginPath();
-    ctx.moveTo(corners[0].sx, corners[0].sy);
-    for (let i = 1; i < 4; i++) ctx.lineTo(corners[i].sx, corners[i].sy);
-    ctx.closePath();
-    const checker = (gx + gy) % 2 === 0;
-    ctx.fillStyle = checker ? "#3a5a40" : "#4a6a50";
-    ctx.fill();
-    ctx.strokeStyle = "rgba(255,255,255,0.07)";
-    ctx.lineWidth = 1;
-    ctx.stroke();
-  }
-
-  private drawTileHighlight(
-    gx: number,
-    gy: number,
-    cw: number,
-    ch: number,
-    fill: string,
-  ): void {
-    const corners = this.tileCorners(gx, gy, cw, ch);
-    const ctx = this.ctx;
-    ctx.beginPath();
-    ctx.moveTo(corners[0].sx, corners[0].sy);
-    for (let i = 1; i < 4; i++) ctx.lineTo(corners[i].sx, corners[i].sy);
-    ctx.closePath();
-    ctx.fillStyle = fill;
-    ctx.fill();
-    ctx.strokeStyle = "rgba(180,255,210,0.9)";
-    ctx.lineWidth = 2;
-    ctx.stroke();
-  }
-
-  private tileCorners(
-    gx: number,
-    gy: number,
-    cw: number,
-    ch: number,
-  ): { sx: number; sy: number }[] {
-    const top = gridToWorld(gx, gy);
-    const cam = this.camera;
-    return [
-      cam.worldToScreen(top.x, top.y, cw, ch),
-      cam.worldToScreen(
-        top.x + TILE_WIDTH / 2,
-        top.y + TILE_HEIGHT / 2,
-        cw,
-        ch,
-      ),
-      cam.worldToScreen(top.x, top.y + TILE_HEIGHT, cw, ch),
-      cam.worldToScreen(
-        top.x - TILE_WIDTH / 2,
-        top.y + TILE_HEIGHT / 2,
-        cw,
-        ch,
-      ),
-    ];
   }
 }

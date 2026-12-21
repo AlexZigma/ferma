@@ -1,42 +1,4 @@
-## Актуальное состояние проекта (DEVLOG)
-
-- **Окружение:** Windows (PowerShell), Vite 5 + TypeScript 5 (strict), HTML5 Canvas 2D, без игровых движков.
-- **Текущий этап:** Этап 7 — расширение карты и QoL (код написан, в браузере не проверен).
-- **Файлы в проекте:**
-  - `package.json`, `tsconfig.json`, `vite.config.ts`, `index.html` — каркас Vite/TS.
-  - `src/main.ts` — точка входа.
-  - `src/style.css` — layout, Canvas, top-bar (+ `.ruby-topup`), bottom-bar, seed-badge.
-  - `src/style-panels.css` — стили панелей shop/recipe/inventory + строки склада с `.inv-btn` (продажа 1 / продажа всего).
-  - `src/core/iso.ts`, `Camera.ts`, `InputHandler.ts`, `buildingHitTest.ts`, `HoverHint.ts`, `BuildingVisuals.ts` — движок (без изменений).
-  - `src/core/Renderer.ts` — сетка, hover, ghost, hint; диспетчеризация визуала по kind (plot/factory/pen); эмодзи животного над загоном.
-  - `src/core/Engine.ts` — RAF-цикл, обработка кликов (plot/factory/pen), панели shop/recipe/animal/inventory.
-  - `src/data/buildings.ts` — конфиги зданий.
-  - `src/data/crops.ts` — семена.
-  - `src/data/items.ts` — **ОБНОВЛЁН**: `ItemConfig` получил `sellGold: number`. Цены: wheat 5, carrot 8, corn 12, tomato 20, flour 25, bread 40, cheese 220, egg 25, milk 60, wool 50. `sellGold=0` = не продаётся.
-  - `src/data/animals.ts` — конфиги животных.
-  - `src/data/recipes.ts` — рецепты (cheese на milk).
-  - `src/state/types.ts` — `WorldBuilding` (+ animalId/fedAt).
-  - `src/state/SaveCodec.ts` — `SaveData { gold, rubies, inventory, buildings }`.
-  - `src/state/GameStore.ts` — **ОБНОВЛЁН**: добавлены `sellItem(itemId, amount)`, `sellAll(itemId)`, `topUpRubies(amount)` (демо-заглушка донатной валюты). Импорт `getItemConfig`. Рубины никогда не начисляются через `harvestPlot`/`collectCraft`/`collectAnimal`/`sellItem` — только через `topUpRubies` (демо).
-  - `src/systems/PlotSystem.ts`, `FactorySystem.ts`, `AnimalSystem.ts` — стадии/визуал/подсказки.
-  - `src/ui/TopBar.ts` — **ОБНОВЛЁН**: 🪙 / 💎 / кнопка `+💎` (ruby-topup, демо) / «Сброс».
-  - `src/ui/BottomBar.ts` — «Магазин» + «Склад» + бейдж семени.
-  - `src/ui/ShopPanel.ts` — семена + здания.
-  - `src/ui/RecipePanel.ts` — выбор рецепта завода.
-  - `src/ui/InventoryPanel.ts` — **ОБНОВЛЁН**: у каждой строки две кнопки — `💰N` (продать 1 шт.) и `💰N*qty` (продать всё). Обновляется по `store.subscribe`.
-  - `src/ui/AnimalPanel.ts` — выбор животного.
-  - Этап 7: `data/map.ts` (ступени 24/💎200, 32/💎500), `systems/Progress.ts` (готовность), `core/ProgressBars.ts`; `SaveData.mapSize`, `GameStore.expandMap()` (вместо `MAP_SIZE`); кнопка расширения в TopBar; счётчик готовых на «Склад».
-- **Ключевые типы и интерфейсы:**
-  - `ItemConfig { id, name, icon, sellGold }`.
-  - `WorldBuilding { id, configId, gx, gy, stage?, cropId?, plantedAt?, recipeId?, craftStartedAt?, animalId?, fedAt? }`.
-  - `PlotVisualStage`, `FactoryStage`, `AnimalStage` — computed-стадии.
-  - `AnimalConfig`, `RecipeConfig`, `HoverHint`, `PlacementPreview`, `SaveData`.
-  - `ShopPanelHandle`, `RecipePanelHandle`, `InventoryPanelHandle`, `AnimalPanelHandle`.
-- **Что работает:**
-  - Изометрия 16×16, pan/zoom, размещение, Z-сортировка.
-  - Магазин (семена + здания), склад (обновляется подпиской), панели рецептов и животных.
-  - Грядки / заводы / загоны — полный цикл.
-  - **Продажа со склада:** per-row кнопки `💰sellGold` (1 шт.) и `💰sellGold*qty` (всё); золото прибавляется мгновенно; склад обновляется в UI.
-  - **Рубины = донатная валюта:** в игре НЕ начисляются нигде (ни за урожай, ни за крафт, ни за продажу). Единственный способ изменить счётчик — `+💎` в `TopBar` (демо-заглушка, +100 за клик, помечена tooltip'ом «Рубины — донатная валюта»).
-  - Автосохранение всего (золото, рубины, склад, здания).
-- **Следующий шаг:** проверить этап 7; затем этап 8 или 9. Долг: GameStore, Engine, Renderer длиннее 200 строк; кнопок «Курсор»/«Лопатка» из SPEC нет.
+## DEVLOG
+- **Этап:** 7 (карта, прогресс-бары) и разделение на модули. Не скомпилировано и не проверено.
+- **Сделано:** действия вынесены из `GameStore` в `systems/{economy,placement,plotActions,factoryActions,animalActions}.ts`; из `Engine` в `app/{clicks,hint,panels}.ts`; тайлы в `core/tiles.ts`. Урожай идёт только на склад, `rewardGold` удалён.
+- **Следующий шаг:** проверить сборку и игру, сделать коммит; затем этап 8 или 9.

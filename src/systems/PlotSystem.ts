@@ -81,7 +81,7 @@ export function getPlotHint(
 ): { icon: string; label: string } | null {
   switch (stage) {
     case "unplowed":
-      return { icon: "🪏", label: "Распахать" };
+      return { icon: "🟫", label: "Распахать" };
     case "plowed":
       return hasSeed
         ? { icon: "🌱", label: "Посадить" }
