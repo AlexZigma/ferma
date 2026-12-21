@@ -1,52 +1,41 @@
 ## Актуальное состояние проекта (DEVLOG)
 
 - **Окружение:** Windows (PowerShell), Vite 5 + TypeScript 5 (strict), HTML5 Canvas 2D, без игровых движков.
-- **Текущий этап:** Этап 5 — Загоны (`pen`) + Животные (полный цикл: покупка → кормление → производство → сбор).
+- **Текущий этап:** Этап 6 — Экономика: продажа продукции за золото; рубины — донатная валюта (не зарабатываются в игре).
 - **Файлы в проекте:**
   - `package.json`, `tsconfig.json`, `vite.config.ts`, `index.html` — каркас Vite/TS.
-  - `src/main.ts` — точка входа, импортирует `style.css` + `style-panels.css`, создаёт `Engine`.
-  - `src/style.css` — layout, Canvas, top-bar, bottom-bar, seed-badge.
-  - `src/style-panels.css` — стили панелей (shop/recipe/inventory) + строка склада.
-  - `src/core/iso.ts` — `TILE_WIDTH=128`, `TILE_HEIGHT=64`, `MAP_SIZE=16`, `gridToWorld`/`worldToGrid`.
-  - `src/core/Camera.ts` — pan/zoom (0.4–2.2), `worldToScreen`/`screenToWorld`.
-  - `src/core/InputHandler.ts` — pan/zoom/click/cancel (drag-порог 5px, ПКМ/Escape → onCancel).
-  - `src/core/buildingHitTest.ts` — `depthOf` (центр основания), `farCornerDepthOf`, `compareByDepth`, `findBuildingAtGrid`.
-  - `src/core/HoverHint.ts` — `HoverHint` + `drawHoverHint`.
-  - `src/core/BuildingVisuals.ts` — `drawBuilding` (изо-бокс, высота `* camera.zoom`).
-  - `src/core/Renderer.ts` — **ОБНОВЛЁН**: `getVisualConfigFor` + ветка `pen → AnimalSystem`; `drawAnimalEmoji` (эмодзи животного над загоном, масштабируется зумом).
-  - `src/core/Engine.ts` — **ОБНОВЛЁН**: `computeHint` обрабатывает plot/factory/pen; `handlePenClick` (empty → AnimalPanel, hungry → feedAnimal, ready → collectAnimal); создаёт `AnimalPanel`; взаимно закрывает shop/recipe/animal при открытии; Escape закрывает animalPanel.
-  - `src/data/buildings.ts` — `BuildingConfig`, `BUILDINGS`, `getBuildingConfig`.
-  - `src/data/crops.ts` — `CropConfig`, `CROPS`, `getCropConfig`.
-  - `src/data/items.ts` — **ОБНОВЛЁН**: добавлены `egg 🥚`, `milk 🥛`, `wool 🧶`.
-  - `src/data/animals.ts` — **НОВЫЙ**: `AnimalConfig { id, name, penId, costGold, feedItemId, feedAmount, produceTimeSec, productItemId, productAmount, icon }`; `ANIMALS` (chicken: wheat 2 → egg 1 за 20с; cow: corn 2 → milk 1 за 30с; sheep: carrot 2 → wool 1 за 40с); `getAnimalConfig`, `getAnimalsForPen`.
-  - `src/data/recipes.ts` — **ОБНОВЛЁН**: рецепт `cheese` теперь требует `milk ×3` вместо `carrot` (замыкает цепочку кукуруза → молоко → сыр).
-  - `src/state/types.ts` — **ОБНОВЛЁН**: в `WorldBuilding` добавлены `animalId?`, `fedAt?`.
-  - `src/state/SaveCodec.ts` — `SaveData { gold, rubies, inventory, buildings }`, save/load в `localStorage`.
-  - `src/state/GameStore.ts` — **ОБНОВЛЁН**: `buyAnimal`, `feedAnimal`, `collectAnimal`; импорт `getAnimalConfig`; остальные методы без изменений.
-  - `src/systems/PlotSystem.ts` — `PlotVisualStage`, `getPlotStage`, `getPlotVisualConfig`, `getPlotHint`.
-  - `src/systems/FactorySystem.ts` — `FactoryStage`, `getFactoryStage`, `getFactoryVisualConfig`, `getFactoryHint`.
-  - `src/systems/AnimalSystem.ts` — **НОВЫЙ**: `AnimalStage = 'empty'|'hungry'|'producing'|'ready'`; `getAnimalStage(b)` (по `animalId` + `fedAt` + `produceTimeSec`); `getAnimalVisualConfig(stage, base)` (empty → base; hungry → бежевый; producing → синий; ready → золотой); `getAnimalHint(stage)` (empty → 🐾 Купить животное; hungry → 🌾 Покормить; producing → null; ready → 📦 Собрать).
-  - `src/ui/TopBar.ts` — 🪙 / 💎 / «Сброс».
-  - `src/ui/BottomBar.ts` — «Магазин» + «Склад» + бейдж выбранного семени.
-  - `src/ui/ShopPanel.ts` — секция «Семена» + группы зданий; `open/close/toggle`.
+  - `src/main.ts` — точка входа.
+  - `src/style.css` — layout, Canvas, top-bar (+ `.ruby-topup`), bottom-bar, seed-badge.
+  - `src/style-panels.css` — стили панелей shop/recipe/inventory + строки склада с `.inv-btn` (продажа 1 / продажа всего).
+  - `src/core/iso.ts`, `Camera.ts`, `InputHandler.ts`, `buildingHitTest.ts`, `HoverHint.ts`, `BuildingVisuals.ts` — движок (без изменений).
+  - `src/core/Renderer.ts` — сетка, hover, ghost, hint; диспетчеризация визуала по kind (plot/factory/pen); эмодзи животного над загоном.
+  - `src/core/Engine.ts` — RAF-цикл, обработка кликов (plot/factory/pen), панели shop/recipe/animal/inventory.
+  - `src/data/buildings.ts` — конфиги зданий.
+  - `src/data/crops.ts` — семена.
+  - `src/data/items.ts` — **ОБНОВЛЁН**: `ItemConfig` получил `sellGold: number`. Цены: wheat 5, carrot 8, corn 12, tomato 20, flour 25, bread 40, cheese 220, egg 25, milk 60, wool 50. `sellGold=0` = не продаётся.
+  - `src/data/animals.ts` — конфиги животных.
+  - `src/data/recipes.ts` — рецепты (cheese на milk).
+  - `src/state/types.ts` — `WorldBuilding` (+ animalId/fedAt).
+  - `src/state/SaveCodec.ts` — `SaveData { gold, rubies, inventory, buildings }`.
+  - `src/state/GameStore.ts` — **ОБНОВЛЁН**: добавлены `sellItem(itemId, amount)`, `sellAll(itemId)`, `topUpRubies(amount)` (демо-заглушка донатной валюты). Импорт `getItemConfig`. Рубины никогда не начисляются через `harvestPlot`/`collectCraft`/`collectAnimal`/`sellItem` — только через `topUpRubies` (демо).
+  - `src/systems/PlotSystem.ts`, `FactorySystem.ts`, `AnimalSystem.ts` — стадии/визуал/подсказки.
+  - `src/ui/TopBar.ts` — **ОБНОВЛЁН**: 🪙 / 💎 / кнопка `+💎` (ruby-topup, демо) / «Сброс».
+  - `src/ui/BottomBar.ts` — «Магазин» + «Склад» + бейдж семени.
+  - `src/ui/ShopPanel.ts` — семена + здания.
   - `src/ui/RecipePanel.ts` — выбор рецепта завода.
-  - `src/ui/InventoryPanel.ts` — склад (обновляется подпиской).
-  - `src/ui/AnimalPanel.ts` — **НОВЫЙ**: `AnimalPanelHandle { root, openFor(buildingId, penId), close }`; список животных для `penId` с ценой, кормом, продуктом, временем; disabled если не хватает золота; клик → `store.buyAnimal(buildingId, animalId)` → закрыть. Использует те же CSS-классы что и RecipePanel.
+  - `src/ui/InventoryPanel.ts` — **ОБНОВЛЁН**: у каждой строки две кнопки — `💰N` (продать 1 шт.) и `💰N*qty` (продать всё). Обновляется по `store.subscribe`.
+  - `src/ui/AnimalPanel.ts` — выбор животного.
 - **Ключевые типы и интерфейсы:**
+  - `ItemConfig { id, name, icon, sellGold }`.
   - `WorldBuilding { id, configId, gx, gy, stage?, cropId?, plantedAt?, recipeId?, craftStartedAt?, animalId?, fedAt? }`.
-  - `PlotVisualStage = 'unplowed'|'plowed'|'planted'|'growing'|'ready'`.
-  - `FactoryStage = 'idle'|'crafting'|'ready'`.
-  - `AnimalStage = 'empty'|'hungry'|'producing'|'ready'`.
-  - `AnimalConfig { id, name, penId, costGold, feedItemId, feedAmount, produceTimeSec, productItemId, productAmount, icon }`.
-  - `RecipeConfig`, `ItemConfig`, `HoverHint`, `PlacementPreview`, `SaveData`.
+  - `PlotVisualStage`, `FactoryStage`, `AnimalStage` — computed-стадии.
+  - `AnimalConfig`, `RecipeConfig`, `HoverHint`, `PlacementPreview`, `SaveData`.
   - `ShopPanelHandle`, `RecipePanelHandle`, `InventoryPanelHandle`, `AnimalPanelHandle`.
 - **Что работает:**
-  - Изометрия 16×16, pan/zoom, размещение зданий (призрак).
-  - Магазин (семена + здания), склад (автообновление), панель рецептов, панель животных.
-  - Грядки: полный цикл (unplowed → … → ready → harvest, +золото +склад).
-  - Заводы: idle → crafting → ready → collect (+склад).
-  - **Загоны:** empty → покупка животного (списание золота) → hungry → кормление (списание корма) → producing → ready → collect (+продукт на склад) → снова hungry. Эмодзи животного рисуется над загоном, масштабируется зумом.
-  - Hover-подсказки для всех трёх типов (plot/factory/pen), но не во время промежуточных стадий (`growing`/`crafting`/`producing`).
-  - Автосохранение всего состояния (золото, рубины, склад, здания со всеми полями), Z-сортировка по центру основания.
-  - Взаимное закрытие панелей shop/recipe/animal при открытии другой.
-- **Следующий шаг:** Этап 6 — Экономика: продажа продукции со склада (`sellItem`, `sellGold` у `ItemConfig`), кнопки «Продать»/«Продать всё» в `InventoryPanel`, опционально обмен на рубины.
+  - Изометрия 16×16, pan/zoom, размещение, Z-сортировка.
+  - Магазин (семена + здания), склад (обновляется подпиской), панели рецептов и животных.
+  - Грядки / заводы / загоны — полный цикл.
+  - **Продажа со склада:** per-row кнопки `💰sellGold` (1 шт.) и `💰sellGold*qty` (всё); золото прибавляется мгновенно; склад обновляется в UI.
+  - **Рубины = донатная валюта:** в игре НЕ начисляются нигде (ни за урожай, ни за крафт, ни за продажу). Единственный способ изменить счётчик — `+💎` в `TopBar` (демо-заглушка, +100 за клик, помечена tooltip'ом «Рубины — донатная валюта»).
+  - Автосохранение всего (золото, рубины, склад, здания).
+- **Следующий шаг:** Этап 7 — QoL/расширение карты (кнопка расширения 16→24→32 за рубины, прогресс-бары над зданиями, счётчик готовности на «Склад»). Либо Этап 8 — полировка (всплывающие «+N», офлайн-отчёт `lastSeen`, шорткаты). Либо Этап 9 — расширение контента (новые культуры/рецепты/животные, премиум-декор за рубины как способ тратить донатную валюту).

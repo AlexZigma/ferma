@@ -1,4 +1,4 @@
-/* Общие стили всплывающих панелей (магазин, склад, рецепты) */
+/* Общие стили всплывающих панелей (магазин, склад, рецепты, животные) */
 .shop-panel,
 .recipe-panel,
 .inventory-panel {
@@ -124,7 +124,7 @@
 .inventory-row {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   padding: 6px 8px;
   margin-bottom: 4px;
   background: #2a3244;
@@ -138,14 +138,43 @@
   font-size: 16px;
   width: 20px;
   text-align: center;
+  flex-shrink: 0;
 }
 
 .inventory-name {
   flex: 1;
   font-weight: 500;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.inventory-qty {
-  color: #a8d8b8;
+.inv-btn {
+  background: #3a4456;
+  color: #d8e8c0;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 4px;
+  padding: 3px 7px;
+  font-size: 11px;
   font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.inv-btn:hover {
+  background: #4a5a6e;
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.inv-btn-all {
+  background: #4a6a50;
+  color: #e8f8d8;
+  border-color: #6a8a70;
+}
+
+.inv-btn-all:hover {
+  background: #5a7a60;
+  border-color: #8aaa90;
 }

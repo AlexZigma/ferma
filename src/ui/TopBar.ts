@@ -10,6 +10,16 @@ export function createTopBar(store: GameStore): HTMLElement {
   const rubies = document.createElement("span");
   rubies.className = "stat";
 
+  // Демо-кнопка пополнения донатной валюты.
+  // Рубины нельзя заработать в игре — они покупаются только за реальные деньги.
+  const topup = document.createElement("button");
+  topup.className = "ruby-topup";
+  topup.textContent = "+💎";
+  topup.title = "Пополнить рубины (демо-заглушка). Рубины — донатная валюта.";
+  topup.addEventListener("click", () => {
+    store.topUpRubies(100);
+  });
+
   const reset = document.createElement("button");
   reset.textContent = "Сброс";
   reset.title = "Сбросить сохранение";
@@ -24,6 +34,6 @@ export function createTopBar(store: GameStore): HTMLElement {
   update();
   store.subscribe(update);
 
-  bar.append(gold, rubies, reset);
+  bar.append(gold, rubies, topup, reset);
   return bar;
 }

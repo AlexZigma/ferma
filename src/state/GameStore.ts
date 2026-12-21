@@ -1,6 +1,7 @@
 import { getAnimalConfig } from "../data/animals";
 import { BUILDINGS, getBuildingConfig } from "../data/buildings";
 import { getCropConfig } from "../data/crops";
+import { getItemConfig } from "../data/items";
 import { getRecipeConfig } from "../data/recipes";
 import { loadFromStorage, saveToStorage } from "./SaveCodec";
 import { PlacementState, StoredPlotStage, WorldBuilding } from "./types";
@@ -79,6 +80,41 @@ export class GameStore {
       if ((this.inventory[id] ?? 0) < amt) return false;
     }
     return true;
+  }
+
+  /** Продать `amount` штук предмета за золото по `sellGold`. */
+  sellItem(itemId: string, amount: number): boolean {
+    if (amount <= 0) return false;
+    const have = this.inventory[itemId] ?? 0;
+    if (have < amount) return false;
+    const cfg = getItemConfig(itemId);
+    if (!cfg || cfg.sellGold <= 0) return false;
+
+    const left = have - amount;
+    if (left <= 0) delete this.inventory[itemId];
+    else this.inventory[itemId] = left;
+
+    this.gold += cfg.sellGold * amount;
+    this.commit();
+    return true;
+  }
+
+  /** Продать всё, что есть на складе этого предмета. */
+  sellAll(itemId: string): boolean {
+    const have = this.inventory[itemId] ?? 0;
+    if (have <= 0) return false;
+    return this.sellItem(itemId, have);
+  }
+
+  /**
+   * Демо-пополнение рубинов. Рубины — донатная валюта,
+   * в игровых механиках не начисляются. Этот метод — заглушка
+   * для будущей интеграции платежей / тестирования UI.
+   */
+  topUpRubies(amount: number): void {
+    if (amount <= 0) return;
+    this.rubies += amount;
+    this.commit();
   }
 
   startPlacement(configId: string): boolean {

@@ -38,7 +38,7 @@ body,
   left: 50%;
   transform: translateX(-50%);
   display: flex;
-  gap: 16px;
+  gap: 12px;
   align-items: center;
   padding: 8px 16px;
   background: rgba(20, 24, 34, 0.92);
@@ -70,6 +70,18 @@ body,
 
 .top-bar button:hover {
   background: #3a4456;
+}
+
+.top-bar button.ruby-topup {
+  background: #5a2a4a;
+  border-color: #a05a8a;
+  color: #ffd8f0;
+  font-weight: 600;
+}
+
+.top-bar button.ruby-topup:hover {
+  background: #7a3a6a;
+  border-color: #c07aaa;
 }
 
 /* Нижняя панель */
