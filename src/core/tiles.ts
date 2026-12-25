@@ -1,11 +1,19 @@
 import type { Camera } from "./Camera";
+import { getSprite } from "./sprites";
 import { gridToWorld, TILE_HEIGHT, TILE_WIDTH } from "./iso";
 
 export function drawTile(
   ctx: CanvasRenderingContext2D,
   camera: Camera,gx: number, gy: number, cw: number, ch: number): void {
   const corners = tileCorners(camera, gx, gy, cw, ch);
-    ctx.beginPath();
+  const ground = getSprite("ground");
+  if (ground) {
+    const [top, right, bottom, left] = corners;
+    // +1px закрывает щели между тайлами
+    ctx.drawImage(ground, left.sx, top.sy, right.sx - left.sx + 1, bottom.sy - top.sy + 1);
+    return;
+  }
+  ctx.beginPath();
   ctx.moveTo(corners[0].sx, corners[0].sy);
   for (let i = 1; i < 4; i++) ctx.lineTo(corners[i].sx, corners[i].sy);
   ctx.closePath();

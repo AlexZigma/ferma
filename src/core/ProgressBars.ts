@@ -1,6 +1,6 @@
 import { BuildingConfig } from "../data/buildings";
 import { WorldBuilding } from "../state/types";
-import { getProgress } from "../systems/Progress";
+import { formatLeft, getProgress } from "../systems/Progress";
 import { Camera } from "./Camera";
 import { gridToWorld } from "./iso";
 
@@ -25,4 +25,14 @@ export function drawProgressBar(
   ctx.fillRect(x - 1, y - 1, w + 2, h + 2);
   ctx.fillStyle = "#7ddc8a";
   ctx.fillRect(x, y, w * Math.max(0, progress), h);
+
+  ctx.font = `${Math.max(10, 11 * camera.zoom)}px system-ui`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "bottom";
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = "rgba(20,24,34,0.9)";
+  const label = formatLeft(b, progress);
+  ctx.strokeText(label, s.sx, y - 3);
+  ctx.fillStyle = "#fff";
+  ctx.fillText(label, s.sx, y - 3);
 }

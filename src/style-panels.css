@@ -178,3 +178,8 @@
   background: #5a7a60;
   border-color: #8aaa90;
 }
+
+.shop-list {
+  max-height: 60vh;
+  overflow-y: auto;
+}

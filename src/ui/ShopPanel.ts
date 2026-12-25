@@ -7,6 +7,7 @@ const GROUP_LABELS: Record<string, string> = {
   decor: "Декор",
   factory: "Заводы",
   pen: "Загоны",
+  storage: "Склады",
 };
 
 export interface ShopPanelHandle {
@@ -42,7 +43,7 @@ export function createShopPanel(store: GameStore): ShopPanelHandle {
     item.className = "shop-item";
     item.innerHTML =
       `<div class="shop-item-name">${crop.name}</div>` +
-      `<div class="shop-item-meta">🪙 ${crop.costGold} → ${crop.yieldAmount} шт. · ${crop.growTimeSec}с</div>`;
+      `<div class="shop-item-meta">🪙 ${crop.costGold} → ${crop.yieldAmount} шт. · ${crop.growTimeSec / 3600} ч · ⭐ ${crop.xp}</div>`;
     item.addEventListener("click", () => {
       store.selectSeed(crop.id);
       close();

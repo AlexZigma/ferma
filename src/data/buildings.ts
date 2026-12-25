@@ -1,4 +1,4 @@
-export type BuildingKind = "plot" | "decor" | "factory" | "pen";
+export type BuildingKind = "plot" | "decor" | "factory" | "pen" | "storage";
 
 export interface BuildingConfig {
   id: string;
@@ -137,6 +137,18 @@ export const BUILDINGS: BuildingConfig[] = [
     topColor: "#d8d0c0",
     sideColor: "#a69e8c",
     sideColorDark: "#6f6a5c",
+  },
+  {
+    id: "hangar",
+    name: "Ангар",
+    kind: "storage",
+    width: 2,
+    height: 2,
+    costGold: 500,
+    visualHeight: 40,
+    topColor: "#b8c0c8",
+    sideColor: "#8a939c",
+    sideColorDark: "#5c646c",
   },
 ];
 

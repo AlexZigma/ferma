@@ -1,5 +1,6 @@
 import { getCropConfig } from "../data/crops";
 import type { GameStore } from "../state/GameStore";
+import { ensureRoom } from "./storage";
 
 export function plowPlot(this: GameStore, buildingId: string): boolean {
   const b = this.buildings.find((x) => x.id === buildingId);
@@ -10,7 +11,11 @@ export function plowPlot(this: GameStore, buildingId: string): boolean {
   return true;
 }
 
-export function plantSeed(this: GameStore, buildingId: string, cropId: string): boolean {
+export function plantSeed(
+  this: GameStore,
+  buildingId: string,
+  cropId: string,
+): boolean {
   const b = this.buildings.find((x) => x.id === buildingId);
   if (!b || b.configId !== "plot" || b.stage !== "plowed") return false;
   const cfg = getCropConfig(cropId);
@@ -37,8 +42,10 @@ export function harvestPlot(this: GameStore, buildingId: string): boolean {
   const cfg = getCropConfig(b.cropId);
   if (!cfg) return false;
   if ((Date.now() - b.plantedAt) / 1000 < cfg.growTimeSec) return false;
-  this.inventory[b.cropId] =
-    (this.inventory[b.cropId] ?? 0) + cfg.yieldAmount;
+  if (!ensureRoom(this, cfg.yieldAmount)) return false;
+
+  this.inventory[b.cropId] = (this.inventory[b.cropId] ?? 0) + cfg.yieldAmount;
+  this.xp += cfg.xp;
   b.stage = "unplowed";
   b.cropId = undefined;
   b.plantedAt = undefined;

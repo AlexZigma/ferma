@@ -3,6 +3,7 @@ import type { WorldBuilding } from "./types";
 export interface SaveData {
   gold: number;
   rubies: number;
+  xp: number;
   mapSize: number;
   inventory: Record<string, number>;
   buildings: WorldBuilding[];

@@ -1,8 +1,13 @@
 import { getAnimalConfig } from "../data/animals";
 import { getBuildingConfig } from "../data/buildings";
 import type { GameStore } from "../state/GameStore";
+import { ensureRoom } from "./storage";
 
-export function buyAnimal(this: GameStore, buildingId: string, animalId: string): boolean {
+export function buyAnimal(
+  this: GameStore,
+  buildingId: string,
+  animalId: string,
+): boolean {
   const b = this.buildings.find((x) => x.id === buildingId);
   if (!b) return false;
   const penCfg = getBuildingConfig(b.configId);
@@ -42,6 +47,7 @@ export function collectAnimal(this: GameStore, buildingId: string): boolean {
   const animal = getAnimalConfig(b.animalId);
   if (!animal) return false;
   if ((Date.now() - b.fedAt) / 1000 < animal.produceTimeSec) return false;
+  if (!ensureRoom(this, animal.productAmount)) return false;
   this.inventory[animal.productItemId] =
     (this.inventory[animal.productItemId] ?? 0) + animal.productAmount;
   b.fedAt = undefined;

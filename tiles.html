@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Изометрические тайлы (в стиле скриншота)</title>
+    <style>
+      body {
+        background: #1e1e1e;
+        color: #eee;
+        font-family: sans-serif;
+        padding: 20px;
+      }
+      canvas {
+        background: #2b2b2b;
+        border: 1px solid #444;
+        margin: 10px 0;
+        display: block;
+      }
+      button {
+        padding: 10px 16px;
+        background: #4caf50;
+        color: #fff;
+        border: none;
+        cursor: pointer;
+        font-size: 14px;
+        border-radius: 4px;
+      }
+      button:hover {
+        background: #43a047;
+      }
+    </style>
+  </head>
+  <body>
+    <h2>1. Сгенерированный тайлсет (128×64 базовый ромб)</h2>
+    <canvas id="sheet" width="768" height="256"></canvas>
+    <button onclick="downloadSheet()">Скачать спрайт-лист PNG</button>
+
+    <h2>2. Пример сборки карты на этих тайлах (8×8)</h2>
+    <canvas id="map" width="768" height="560"></canvas>
+
+    <script>
+      const TW = 128,
+        TH = 64;
+
+      // Типы тайлов
+      const TILES = {
+        GRASS: 0,
+        STRAW: 1,
+        ORCHARD: 2,
+        RED_BUSH: 3,
+        WATER: 4,
+        STONE: 5,
+      };
+
+      // Отрисовка базового ромба
+      function drawDiamond(ctx, x, y, w, h, fill, stroke = null) {
+        ctx.beginPath();
+        ctx.moveTo(x + w / 2, y);
+        ctx.lineTo(x + w, y + h / 2);
+        ctx.lineTo(x + w / 2, y + h);
+        ctx.lineTo(x, y + h / 2);
+        ctx.closePath();
+        ctx.fillStyle = fill;
+        ctx.fill();
+        if (stroke) {
+          ctx.strokeStyle = stroke;
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+      }
+
+      // Отрисовка одного тайла в ячейку (ox, oy) спрайт-листа
+      function drawTile(ctx, type, ox, oy) {
+        const cx = ox + TW / 2;
+        const cy = oy + TH / 2;
+
+        if (type === TILES.GRASS) {
+          drawDiamond(ctx, ox, oy, TW, TH, "#3b9c18", "#2a7510");
+          // текстурные пятна
+          ctx.fillStyle = "#4ab520";
+          for (let i = 0; i < 18; i++) {
+            const px = ox + 25 + Math.random() * (TW - 50);
+            const py = oy + 16 + Math.random() * (TH - 32);
+            ctx.fillRect(px, py, 3, 2);
+          }
+        }
+
+        if (type === TILES.STRAW) {
+          drawDiamond(ctx, ox, oy, TW, TH, "#c89e56", "#8c652c");
+          // борозды/солома
+          ctx.strokeStyle = "#b0843e";
+          ctx.lineWidth = 2;
+          for (let i = 1; i < 6; i++) {
+            const t = i / 6;
+            ctx.beginPath();
+            ctx.moveTo(ox + TW * 0.2, oy + TH * t);
+            ctx.lineTo(ox + TW * 0.8, oy + TH * (t * 0.5 + 0.25));
+            ctx.stroke();
+          }
+        }
+
+        if (type === TILES.ORCHARD) {
+          drawTile(ctx, TILES.GRASS, ox, oy);
+          // Крона дерева (несколько перекрывающихся кругов)
+          const r = 24;
+          ctx.fillStyle = "#24660f";
+          ctx.beginPath();
+          ctx.arc(cx, cy - 22, r, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = "#3c851c";
+          ctx.beginPath();
+          ctx.arc(cx - 8, cy - 28, r * 0.75, 0, Math.PI * 2);
+          ctx.arc(cx + 10, cy - 24, r * 0.7, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Апельсины
+          const fruits = [
+            [-12, -18],
+            [0, -32],
+            [12, -20],
+            [-4, -12],
+            [8, -10],
+            [-16, -26],
+          ];
+          for (const [fx, fy] of fruits) {
+            ctx.fillStyle = "#ff9d14";
+            ctx.beginPath();
+            ctx.arc(cx + fx, cy + fy, 4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = "#ffd24c";
+            ctx.beginPath();
+            ctx.arc(cx + fx - 1, cy + fy - 1, 1.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        if (type === TILES.RED_BUSH) {
+          drawTile(ctx, TILES.GRASS, ox, oy);
+          const pts = [
+            [-18, -6],
+            [0, -14],
+            [18, -6],
+            [-8, 2],
+            [10, 2],
+            [0, -4],
+          ];
+          for (const [dx, dy] of pts) {
+            ctx.fillStyle = "#c91f14";
+            ctx.beginPath();
+            ctx.arc(cx + dx, cy + dy - 8, 10, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = "#e83b24";
+            ctx.beginPath();
+            ctx.arc(cx + dx - 2, cy + dy - 10, 6, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        if (type === TILES.WATER) {
+          drawDiamond(ctx, ox, oy, TW, TH, "#1d6fa3", "#124c73");
+          ctx.strokeStyle = "#5cc0f0";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(cx - 25, cy - 5);
+          ctx.quadraticCurveTo(cx, cy - 12, cx + 25, cy - 5);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(cx - 15, cy + 8);
+          ctx.quadraticCurveTo(cx, cy + 2, cx + 15, cy + 8);
+          ctx.stroke();
+        }
+
+        if (type === TILES.STONE) {
+          drawDiamond(ctx, ox, oy, TW, TH, "#a8b0b8", "#6e767d");
+          ctx.strokeStyle = "#7d858c";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(ox + TW * 0.25, oy + TH * 0.25);
+          ctx.lineTo(ox + TW * 0.75, oy + TH * 0.75);
+          ctx.moveTo(ox + TW * 0.75, oy + TH * 0.25);
+          ctx.lineTo(ox + TW * 0.25, oy + TH * 0.75);
+          ctx.stroke();
+        }
+      }
+
+      // 1. Рисуем спрайт-лист (6 тайлов в ряд)
+      const sheet = document.getElementById("sheet");
+      const sctx = sheet.getContext("2d");
+      Object.values(TILES).forEach((t, idx) => {
+        drawTile(sctx, t, idx * TW, 40);
+      });
+
+      // 2. Рисуем карту 8x8
+      const map = document.getElementById("map");
+      const mctx = map.getContext("2d");
+
+      const layout = [
+        [2, 2, 2, 2, 3, 1, 1, 1],
+        [2, 2, 2, 2, 3, 1, 1, 1],
+        [2, 2, 5, 5, 3, 1, 1, 1],
+        [4, 4, 5, 5, 0, 0, 3, 1],
+        [4, 4, 0, 0, 0, 3, 3, 0],
+        [0, 0, 0, 0, 3, 3, 0, 0],
+        [0, 0, 0, 0, 0, 0, 0, 0],
+        [0, 0, 0, 0, 0, 0, 0, 0],
+      ];
+
+      const originX = 384;
+      const originY = 60;
+
+      // Сортировка по глубине (сверху-вниз, слева-направо)
+      for (let row = 0; row < 8; row++) {
+        for (let col = 0; col < 8; col++) {
+          const x = originX + (col - row) * (TW / 2) - TW / 2;
+          const y = originY + (col + row) * (TH / 2);
+          // Временно рисуем в буфер/на координаты
+          mctx.save();
+          mctx.translate(x, y - 40); // компенсация отступа в drawTile
+          const tempTile = layout[row][col];
+          // рисуем базовый ромб и объект
+          drawTileAt(mctx, tempTile, 0, 0);
+          mctx.restore();
+        }
+      }
+
+      function drawTileAt(ctx, type, ox, oy) {
+        // Копируем логику drawTile без смещения +40
+        const temp = document.createElement("canvas");
+        temp.width = TW;
+        temp.height = TH + 80;
+        const tctx = temp.getContext("2d");
+        drawTile(tctx, type, 0, 40);
+        ctx.drawImage(temp, ox, oy - 40);
+      }
+
+      function downloadSheet() {
+        const link = document.createElement("a");
+        link.download = "iso_farm_tileset.png";
+        link.href = sheet.toDataURL("image/png");
+        link.click();
+      }
+    </script>
+  </body>
+</html>

@@ -1,5 +1,6 @@
 import { getAnimalConfig } from "../data/animals";
 import { BuildingConfig, getBuildingConfig } from "../data/buildings";
+import { getItemConfig } from "../data/items";
 import { WorldBuilding } from "../state/types";
 import { getAnimalStage, getAnimalVisualConfig } from "../systems/AnimalSystem";
 import {
@@ -7,13 +8,14 @@ import {
   getFactoryVisualConfig,
 } from "../systems/FactorySystem";
 import { getPlotStage, getPlotVisualConfig } from "../systems/PlotSystem";
+import { compareByDepth } from "./buildingHitTest";
+import { drawBuildingSprite, drawCropSprite } from "./buildingSprite";
 import { drawBuilding } from "./BuildingVisuals";
 import { Camera } from "./Camera";
 import { drawHoverHint, HoverHint } from "./HoverHint";
-import { drawProgressBar } from "./ProgressBars";
-import { compareByDepth } from "./buildingHitTest";
-import { drawTile, drawTileHighlight } from "./tiles";
 import { gridToWorld } from "./iso";
+import { drawProgressBar } from "./ProgressBars";
+import { drawTile, drawTileHighlight } from "./tiles";
 
 export interface HoverTile {
   gx: number;
@@ -31,6 +33,7 @@ export class Renderer {
   private ctx: CanvasRenderingContext2D;
   private camera: Camera;
   private canvas: HTMLCanvasElement;
+  hovered: WorldBuilding | null = null;
 
   constructor(canvas: HTMLCanvasElement, camera: Camera) {
     this.canvas = canvas;
@@ -86,13 +89,30 @@ export class Renderer {
       const baseCfg = getBuildingConfig(b.configId);
       if (!baseCfg) continue;
       const cfg = this.getVisualConfigFor(b, baseCfg);
-      drawBuilding(ctx, this.camera, cw, ch, {
-        gx: b.gx,
-        gy: b.gy,
-        config: cfg,
-      });
+      if (
+        !drawBuildingSprite(
+          ctx,
+          this.camera,
+          cw,
+          ch,
+          b,
+          baseCfg,
+          b.id === this.hovered?.id,
+        )
+      ) {
+        drawBuilding(ctx, this.camera, cw, ch, {
+          gx: b.gx,
+          gy: b.gy,
+          config: cfg,
+        });
+      }
       if (baseCfg.kind === "pen" && b.animalId) {
-        this.drawAnimalEmoji(ctx, b, cfg, cw, ch);
+        const icon = getAnimalConfig(b.animalId)?.icon;
+        if (icon) this.drawEmoji(ctx, b, cfg, icon, cw, ch);
+      }
+      if (b.cropId && !drawCropSprite(ctx, this.camera, cw, ch, b, baseCfg)) {
+        const icon = getItemConfig(b.cropId)?.icon;
+        if (icon) this.drawEmoji(ctx, b, cfg, icon, cw, ch);
       }
     }
 
@@ -143,16 +163,14 @@ export class Renderer {
     return base;
   }
 
-  private drawAnimalEmoji(
+  private drawEmoji(
     ctx: CanvasRenderingContext2D,
     b: WorldBuilding,
     cfg: BuildingConfig,
+    icon: string,
     cw: number,
     ch: number,
   ): void {
-    if (!b.animalId) return;
-    const animal = getAnimalConfig(b.animalId);
-    if (!animal) return;
     const center = gridToWorld(b.gx + cfg.width / 2, b.gy + cfg.height / 2);
     const s = this.camera.worldToScreen(center.x, center.y, cw, ch);
     const y = s.sy - cfg.visualHeight * this.camera.zoom - 2;
@@ -161,7 +179,7 @@ export class Renderer {
     ctx.font = `${size}px system-ui, -apple-system, sans-serif`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(animal.icon, s.sx, y);
+    ctx.fillText(icon, s.sx, y);
     ctx.restore();
   }
 }

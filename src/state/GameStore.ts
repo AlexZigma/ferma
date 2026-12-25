@@ -1,11 +1,12 @@
 import { BUILDINGS } from "../data/buildings";
 import { BASE_MAP_SIZE } from "../data/map";
+import * as animalActions from "../systems/animalActions";
 import * as economy from "../systems/economy";
+import * as factoryActions from "../systems/factoryActions";
 import * as placement from "../systems/placement";
 import * as plotActions from "../systems/plotActions";
-import * as factoryActions from "../systems/factoryActions";
-import * as animalActions from "../systems/animalActions";
 import { loadFromStorage, saveToStorage } from "./SaveCodec";
+import { createStartBuildings } from "./startLayout";
 import { PlacementState, StoredPlotStage, WorldBuilding } from "./types";
 
 export type { PlacementState, StoredPlotStage, WorldBuilding };
@@ -15,6 +16,7 @@ export type StoreListener = () => void;
 export class GameStore {
   gold = 1000;
   rubies = 0;
+  xp = 0;
   mapSize = BASE_MAP_SIZE;
   inventory: Record<string, number> = {};
   buildings: WorldBuilding[] = [];
@@ -49,10 +51,14 @@ export class GameStore {
 
   constructor() {
     const loaded = loadFromStorage();
-    if (!loaded) return;
+    if (!loaded) {
+      this.placeStartBuildings();
+      return;
+    }
     if (typeof loaded.gold === "number") this.gold = loaded.gold;
     if (typeof loaded.rubies === "number") this.rubies = loaded.rubies;
     if (typeof loaded.mapSize === "number") this.mapSize = loaded.mapSize;
+    if (typeof loaded.xp === "number") this.xp = loaded.xp;
     if (loaded.inventory) this.inventory = loaded.inventory;
     if (Array.isArray(loaded.buildings)) this.buildings = loaded.buildings;
     if (this.buildings.length) {
@@ -64,6 +70,11 @@ export class GameStore {
       );
       this.nextId = maxId + 1;
     }
+  }
+
+  private placeStartBuildings(): void {
+    this.buildings = createStartBuildings(this.mapSize);
+    this.nextId = this.buildings.length + 1;
   }
 
   subscribe(l: StoreListener): () => void {
@@ -79,6 +90,7 @@ export class GameStore {
     saveToStorage({
       gold: this.gold,
       rubies: this.rubies,
+      xp: this.xp,
       mapSize: this.mapSize,
       inventory: this.inventory,
       buildings: this.buildings,
@@ -89,12 +101,13 @@ export class GameStore {
   reset(): void {
     this.gold = 1000;
     this.rubies = 0;
+    this.xp = 0;
     this.mapSize = BASE_MAP_SIZE;
     this.inventory = {};
     this.buildings = [];
     this.placement = null;
     this.selectedSeed = null;
-    this.nextId = 1;
+    this.placeStartBuildings();
     this.commit();
   }
 }

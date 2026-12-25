@@ -1,13 +1,14 @@
-import { getBuildingConfig } from "../data/buildings";
-import { GameStore } from "../state/GameStore";
 import { handleBuildingClick } from "../app/clicks";
 import { computeHint } from "../app/hint";
 import { createPanels, Panels } from "../app/panels";
+import { getBuildingConfig } from "../data/buildings";
+import { GameStore } from "../state/GameStore";
 import { Camera } from "./Camera";
 import { HoverHint } from "./HoverHint";
 import { attachInputHandlers } from "./InputHandler";
 import { HoverTile, PlacementPreview, Renderer } from "./Renderer";
 import { findBuildingAtGrid } from "./buildingHitTest";
+import { findSpriteAt } from "./buildingSprite";
 import { worldToGrid } from "./iso";
 
 export class Engine {
@@ -45,6 +46,8 @@ export class Engine {
   }
 
   private render(): void {
+    this.renderer.hovered = null;
+
     const cw = this.canvas.clientWidth || window.innerWidth;
     const ch = this.canvas.clientHeight || window.innerHeight;
 
@@ -63,7 +66,12 @@ export class Engine {
       const gx = Math.floor(grid.x);
       const gy = Math.floor(grid.y);
 
-      if (gx >= 0 && gx < this.store.mapSize && gy >= 0 && gy < this.store.mapSize) {
+      if (
+        gx >= 0 &&
+        gx < this.store.mapSize &&
+        gy >= 0 &&
+        gy < this.store.mapSize
+      ) {
         hover = { gx, gy };
 
         if (this.store.placement) {
@@ -73,11 +81,25 @@ export class Engine {
             const offY = Math.floor((cfg.height - 1) / 2);
             const px = gx - offX;
             const py = gy - offY;
-            const valid = this.store.canPlaceAt(cfg.id, px, py, this.store.mapSize);
+            const valid = this.store.canPlaceAt(
+              cfg.id,
+              px,
+              py,
+              this.store.mapSize,
+            );
             ghost = { gx: px, gy: py, config: cfg, valid };
           }
         } else {
-          const b = findBuildingAtGrid(this.store.buildings, gx, gy);
+          const b =
+            findSpriteAt(
+              this.camera,
+              cw,
+              ch,
+              this.store.buildings,
+              this.mouseScreen.x,
+              this.mouseScreen.y,
+            ) ?? findBuildingAtGrid(this.store.buildings, gx, gy);
+          this.renderer.hovered = b;
           if (b) hint = computeHint(this.store, b);
         }
       }
@@ -126,7 +148,13 @@ export class Engine {
     const gx = Math.floor(grid.x);
     const gy = Math.floor(grid.y);
 
-    if (gx < 0 || gx >= this.store.mapSize || gy < 0 || gy >= this.store.mapSize) return;
+    if (
+      gx < 0 ||
+      gx >= this.store.mapSize ||
+      gy < 0 ||
+      gy >= this.store.mapSize
+    )
+      return;
 
     if (this.store.placement) {
       const cfg = getBuildingConfig(this.store.placement.configId);
@@ -137,7 +165,8 @@ export class Engine {
       return;
     }
 
-    const b = findBuildingAtGrid(this.store.buildings, gx, gy);
+    const b =
+      this.renderer.hovered ?? findBuildingAtGrid(this.store.buildings, gx, gy);
     if (!b) return;
     handleBuildingClick(b, this.store, this.ui);
   }

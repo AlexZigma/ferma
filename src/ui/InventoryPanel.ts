@@ -1,5 +1,6 @@
 import { getItemConfig } from "../data/items";
 import { GameStore } from "../state/GameStore";
+import { getCapacity, getUsed } from "../systems/storage";
 
 export interface InventoryPanelHandle {
   root: HTMLElement;
@@ -29,6 +30,7 @@ export function createInventoryPanel(store: GameStore): InventoryPanelHandle {
   root.append(header, list);
 
   const render = (): void => {
+    title.textContent = `Склад ${getUsed(store)}/${getCapacity(store)}`;
     list.innerHTML = "";
     const entries = Object.entries(store.inventory).filter(
       ([, qty]) => qty > 0,

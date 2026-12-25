@@ -1,8 +1,13 @@
 import { getBuildingConfig } from "../data/buildings";
 import { getRecipeConfig } from "../data/recipes";
 import type { GameStore } from "../state/GameStore";
+import { ensureRoom } from "./storage";
 
-export function startCraft(this: GameStore, buildingId: string, recipeId: string): boolean {
+export function startCraft(
+  this: GameStore,
+  buildingId: string,
+  recipeId: string,
+): boolean {
   const b = this.buildings.find((x) => x.id === buildingId);
   if (!b || b.recipeId) return false;
   const baseCfg = getBuildingConfig(b.configId);
@@ -30,6 +35,8 @@ export function collectCraft(this: GameStore, buildingId: string): boolean {
   const recipe = getRecipeConfig(b.recipeId);
   if (!recipe) return false;
   if ((Date.now() - b.craftStartedAt) / 1000 < recipe.timeSec) return false;
+  if (!ensureRoom(this, recipe.outputAmount)) return false;
+
   this.inventory[recipe.outputItemId] =
     (this.inventory[recipe.outputItemId] ?? 0) + recipe.outputAmount;
   b.recipeId = undefined;

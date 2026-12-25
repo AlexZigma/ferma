@@ -29,6 +29,8 @@ export function createTopBar(store: GameStore): HTMLElement {
     if (confirm(q)) store.expandMap();
   });
 
+  const xp = document.createElement("span");
+
   const reset = document.createElement("button");
   reset.textContent = "Сброс";
   reset.title = "Сбросить сохранение";
@@ -43,6 +45,8 @@ export function createTopBar(store: GameStore): HTMLElement {
     expand.textContent = next
       ? `Карта ${next.size}×${next.size} · 💎${next.costRubies}`
       : `Карта ${store.mapSize}×${store.mapSize} (макс.)`;
+    xp.textContent = `⭐ ${store.xp}`;
+    reset.before(xp);
     expand.disabled = !next || store.rubies < next.costRubies;
   };
   update();
