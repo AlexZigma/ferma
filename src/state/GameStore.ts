@@ -4,6 +4,7 @@ import * as animalActions from "../systems/animalActions";
 import * as economy from "../systems/economy";
 import * as factoryActions from "../systems/factoryActions";
 import * as placement from "../systems/placement";
+import { harvestPlant } from "../systems/plantSystem";
 import * as plotActions from "../systems/plotActions";
 import { loadFromStorage, saveToStorage } from "./SaveCodec";
 import { createStartBuildings } from "./startLayout";
@@ -40,6 +41,7 @@ export class GameStore {
   canPlaceAt = placement.canPlaceAt;
   tryPlaceAt = placement.tryPlaceAt;
   removeBuilding = placement.removeBuilding;
+  sellBuilding = placement.sellBuilding;
   plowPlot = plotActions.plowPlot;
   plantSeed = plotActions.plantSeed;
   harvestPlot = plotActions.harvestPlot;
@@ -48,6 +50,7 @@ export class GameStore {
   buyAnimal = animalActions.buyAnimal;
   feedAnimal = animalActions.feedAnimal;
   collectAnimal = animalActions.collectAnimal;
+  harvestPlant = harvestPlant;
 
   constructor() {
     const loaded = loadFromStorage();

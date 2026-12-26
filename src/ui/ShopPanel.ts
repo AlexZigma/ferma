@@ -1,14 +1,11 @@
-import { BUILDINGS, getBuildingConfig } from "../data/buildings";
-import { CROPS, getCropConfig } from "../data/crops";
+import { BUILDINGS } from "../data/buildings";
+import { CROP_SPRITES } from "../data/cropSprites";
+import { CROPS } from "../data/crops";
+import { getItemConfig } from "../data/items";
+import { PLANTS } from "../data/plants";
+import { SPRITES } from "../data/sprites";
 import { GameStore } from "../state/GameStore";
-
-const GROUP_LABELS: Record<string, string> = {
-  plot: "Грядки",
-  decor: "Декор",
-  factory: "Заводы",
-  pen: "Загоны",
-  storage: "Склады",
-};
+import { closeModal, el, isModalOpen, openModal, refreshModal } from "./Modal";
 
 export interface ShopPanelHandle {
   root: HTMLElement;
@@ -17,92 +14,121 @@ export interface ShopPanelHandle {
   toggle: () => void;
 }
 
-export function createShopPanel(store: GameStore): ShopPanelHandle {
-  const root = document.createElement("div");
-  root.className = "shop-panel hidden";
+const GROUPS: [string, string][] = [
+  ["plot", "Грядки"],
+  ["factory", "Заводы"],
+  ["pen", "Загоны"],
+  ["decor", "Декор"],
+  ["storage", "Хранение"],
+  ["bonus", "Бонусы"],
+];
 
-  const header = document.createElement("div");
-  header.className = "shop-header";
-  const title = document.createElement("span");
-  title.textContent = "Магазин";
-  const closeBtn = document.createElement("button");
-  closeBtn.textContent = "×";
-  header.append(title, closeBtn);
-
-  const list = document.createElement("div");
-  list.className = "shop-list";
-
-  // --- Семена ---
-  const seedsHeader = document.createElement("div");
-  seedsHeader.className = "shop-group-header";
-  seedsHeader.textContent = "Семена";
-  list.append(seedsHeader);
-
-  for (const crop of CROPS) {
-    const item = document.createElement("button");
-    item.className = "shop-item";
-    item.innerHTML =
-      `<div class="shop-item-name">${crop.name}</div>` +
-      `<div class="shop-item-meta">🪙 ${crop.costGold} → ${crop.yieldAmount} шт. · ${crop.growTimeSec / 3600} ч · ⭐ ${crop.xp}</div>`;
-    item.addEventListener("click", () => {
-      store.selectSeed(crop.id);
-      close();
-    });
-    const refresh = (): void => {
-      const c = getCropConfig(crop.id);
-      if (!c) return;
-      const afford = store.gold >= c.costGold;
-      item.disabled = !afford;
-      item.classList.toggle("shop-item-disabled", !afford);
-      item.classList.toggle(
-        "shop-item-selected",
-        store.selectedSeed === crop.id,
-      );
+function card(
+  name: string,
+  path: string | undefined,
+  icon: string,
+  info: string,
+  price: number,
+  enabled: boolean,
+  buy: () => void,
+): HTMLElement {
+  const root = el("div", "card");
+  const image = el("div", "card-image", path ? "" : icon);
+  if (path) {
+    const img = document.createElement("img");
+    img.src = import.meta.env.BASE_URL + path;
+    img.onerror = () => {
+      image.textContent = icon;
     };
-    refresh();
-    store.subscribe(refresh);
-    list.append(item);
+    image.append(img);
   }
+  const button = el("button", "", `🪙 ${price}`) as HTMLButtonElement;
+  button.disabled = !enabled;
+  button.onclick = buy;
+  root.append(
+    el("div", "card-name", name),
+    image,
+    el("div", "card-info", info),
+    button,
+  );
+  return root;
+}
 
-  // --- Здания ---
-  for (const [kind, label] of Object.entries(GROUP_LABELS)) {
-    const groupHeader = document.createElement("div");
-    groupHeader.className = "shop-group-header";
-    groupHeader.textContent = label;
-    list.append(groupHeader);
+export function createShopPanel(store: GameStore): ShopPanelHandle {
+  const seeds = () =>
+    CROPS.map((c) =>
+      card(
+        c.name,
+        CROP_SPRITES[`plot.ready.${c.id}`],
+        getItemConfig(c.id)?.icon ?? "🌱",
+        `Урожай: ${c.yieldAmount} шт.\nРост: ${c.growTimeSec / 3600} ч\nОпыт: ${c.xp}`,
+        c.costGold,
+        store.gold >= c.costGold,
+        () => {
+          store.selectSeed(c.id);
+          closeModal();
+        },
+      ),
+    );
 
-    for (const cfg of BUILDINGS.filter((b) => b.kind === kind)) {
-      const item = document.createElement("button");
-      item.className = "shop-item";
-      item.innerHTML =
-        `<div class="shop-item-name">${cfg.name}</div>` +
-        `<div class="shop-item-meta">${cfg.width}×${cfg.height} · 🪙 ${cfg.costGold}</div>`;
-      item.addEventListener("click", () => {
-        const ok = store.startPlacement(cfg.id);
-        if (ok) close();
-      });
-      const refresh = (): void => {
-        const c = getBuildingConfig(cfg.id);
-        if (!c) return;
-        const affordable = store.gold >= c.costGold;
-        item.disabled = !affordable;
-        item.classList.toggle("shop-item-disabled", !affordable);
-      };
-      refresh();
-      store.subscribe(refresh);
-      list.append(item);
-    }
-  }
+  const buildings = (kind: string) => () =>
+    BUILDINGS.filter((b) => b.kind === kind).map((b) =>
+      card(
+        b.name,
+        SPRITES[b.id],
+        "🏠",
+        `Размер: ${b.width}×${b.height}`,
+        b.costGold,
+        store.gold >= b.costGold,
+        () => {
+          if (store.startPlacement(b.id)) closeModal();
+        },
+      ),
+    );
 
-  root.append(header, list);
-
-  const open = (): void => root.classList.remove("hidden");
-  const close = (): void => root.classList.add("hidden");
-  const toggle = (): void => {
-    root.classList.toggle("hidden");
+  const open = (): void =>
+    openModal("shop", "Магазин", [
+      { label: "Семена", render: seeds },
+      {
+        label: "Растения",
+        sub: [
+          ["all", "Весь список"],
+          ["tree", "Деревья"],
+          ["bush", "Кусты"],
+        ].map(([group, label]) => ({
+          label,
+          render: () =>
+            PLANTS.filter((p) => group === "all" || p.group === group).map(
+              (p) =>
+                card(
+                  p.name,
+                  SPRITES[p.id],
+                  p.icon,
+                  `Выручка: ${p.amount * (getItemConfig(p.itemId)?.sellGold ?? 0)}\nГотовность: ${p.timeSec / 3600} ч\nОпыт: ${p.xp}`,
+                  p.costGold,
+                  store.gold >= p.costGold,
+                  () => {
+                    if (store.startPlacement(p.id)) closeModal();
+                  },
+                ),
+            ),
+        })),
+      },
+      {
+        label: "Постройки",
+        sub: GROUPS.filter(([kind]) =>
+          BUILDINGS.some((b) => b.kind === kind),
+        ).map(([kind, label]) => ({ label, render: buildings(kind) })),
+      },
+    ]);
+  const close = (): void => {
+    if (isModalOpen("shop")) closeModal();
   };
+  const toggle = (): void => (isModalOpen("shop") ? close() : open());
 
-  closeBtn.addEventListener("click", close);
+  store.subscribe(() => {
+    if (isModalOpen("shop")) refreshModal();
+  });
 
-  return { root, open, close, toggle };
+  return { root: document.createElement("div"), open, close, toggle };
 }

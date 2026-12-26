@@ -23,6 +23,24 @@ export const ITEMS: ItemConfig[] = [
   { id: "egg", name: "Яйцо", icon: "🥚", sellGold: 25 },
   { id: "milk", name: "Молоко", icon: "🥛", sellGold: 60 },
   { id: "wool", name: "Шерсть", icon: "🧶", sellGold: 50 },
+  { id: "ketchup", name: "Кетчуп", icon: "🥫", sellGold: 100 },
+  { id: "coffee", name: "Кофейные зёрна", icon: "🫘", sellGold: 30 },
+  { id: "coffee_drink", name: "Кофе", icon: "☕", sellGold: 220 },
+  { id: "plum", name: "Сливы", icon: "🟣", sellGold: 20 },
+  { id: "apple_jam", name: "Яблочный джем", icon: "🍯", sellGold: 175 },
+  { id: "pear_jam", name: "Грушевый джем", icon: "🍯", sellGold: 220 },
+  { id: "plum_jam", name: "Сливовый джем", icon: "🍯", sellGold: 145 },
+
+  { id: "apple", name: "Яблоки", icon: "🍎", sellGold: 24 },
+  { id: "pear", name: "Груши", icon: "🍐", sellGold: 22 },
+  { id: "lilac", name: "Сирень", icon: "🌸", sellGold: 170 },
+  { id: "green_maple", name: "Зелёные листья", icon: "🍃", sellGold: 180 },
+  { id: "red_maple", name: "Красные листья", icon: "🍁", sellGold: 250 },
+  { id: "blackberry", name: "Ежевика", icon: "🫐", sellGold: 100 },
+  { id: "raspberry", name: "Малина", icon: "🍒", sellGold: 100 },
+  { id: "birch", name: "Берёзовые ветки", icon: "🌿", sellGold: 220 },
+  { id: "yellow_maple", name: "Жёлтые листья", icon: "🍂", sellGold: 200 },
+  { id: "pomegranate", name: "Гранат", icon: "🔴", sellGold: 350 },
 ];
 
 export function getItemConfig(id: string): ItemConfig | undefined {

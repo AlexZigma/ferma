@@ -1,6 +1,6 @@
 import { getBuildingConfig } from "../data/buildings";
-import type { WorldBuilding } from "../state/types";
 import type { GameStore } from "../state/GameStore";
+import type { WorldBuilding } from "../state/types";
 
 export function startPlacement(this: GameStore, configId: string): boolean {
   const cfg = getBuildingConfig(configId);
@@ -23,7 +23,9 @@ export function selectSeed(this: GameStore, cropId: string | null): void {
   this.emit();
 }
 
-export function canPlaceAt(this: GameStore, configId: string,
+export function canPlaceAt(
+  this: GameStore,
+  configId: string,
   gx: number,
   gy: number,
   mapSize: number,
@@ -43,7 +45,12 @@ export function canPlaceAt(this: GameStore, configId: string,
   });
 }
 
-export function tryPlaceAt(this: GameStore, gx: number, gy: number, mapSize: number): boolean {
+export function tryPlaceAt(
+  this: GameStore,
+  gx: number,
+  gy: number,
+  mapSize: number,
+): boolean {
   if (!this.placement) return false;
   const cfg = getBuildingConfig(this.placement.configId);
   if (!cfg || !this.canPlaceAt(cfg.id, gx, gy, mapSize)) return false;
@@ -56,8 +63,9 @@ export function tryPlaceAt(this: GameStore, gx: number, gy: number, mapSize: num
     gy,
   };
   if (cfg.kind === "plot") b.stage = "unplowed";
+  if (cfg.kind === "plant") b.plantedAt = Date.now();
   this.buildings.push(b);
-  this.placement = null;
+  if (this.gold < cfg.costGold) this.placement = null;
   this.commit();
   return true;
 }
@@ -67,4 +75,15 @@ export function removeBuilding(this: GameStore, id: string): void {
   if (idx === -1) return;
   this.buildings.splice(idx, 1);
   this.commit();
+}
+
+export function getRefund(configId: string): number {
+  return Math.floor((getBuildingConfig(configId)?.costGold ?? 0) / 2);
+}
+
+export function sellBuilding(this: GameStore, id: string): void {
+  const b = this.buildings.find((x) => x.id === id);
+  if (!b) return;
+  this.gold += getRefund(b.configId);
+  this.removeBuilding(id); // удаляет, сохраняет и обновляет UI
 }

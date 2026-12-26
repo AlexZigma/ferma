@@ -3,6 +3,8 @@ import { computeHint } from "../app/hint";
 import { createPanels, Panels } from "../app/panels";
 import { getBuildingConfig } from "../data/buildings";
 import { GameStore } from "../state/GameStore";
+import { getRefund } from "../systems/placement";
+import { openContextMenu } from "../ui/ContextMenu";
 import { Camera } from "./Camera";
 import { HoverHint } from "./HoverHint";
 import { attachInputHandlers } from "./InputHandler";
@@ -136,6 +138,7 @@ export class Engine {
         this.ui.recipePanel.close();
         this.ui.animalPanel.close();
       },
+      onContext: (x, y) => this.showMenu(x, y),
     });
   }
 
@@ -169,5 +172,36 @@ export class Engine {
       this.renderer.hovered ?? findBuildingAtGrid(this.store.buildings, gx, gy);
     if (!b) return;
     handleBuildingClick(b, this.store, this.ui);
+  }
+
+  private showMenu(x: number, y: number): void {
+    if (this.store.placement) {
+      this.store.cancelPlacement();
+      return;
+    }
+    const rect = this.canvas.getBoundingClientRect();
+    const world = this.camera.screenToWorld(
+      x - rect.left,
+      y - rect.top,
+      rect.width,
+      rect.height,
+    );
+    const grid = worldToGrid(world.x, world.y);
+    const b =
+      this.renderer.hovered ??
+      findBuildingAtGrid(
+        this.store.buildings,
+        Math.floor(grid.x),
+        Math.floor(grid.y),
+      );
+    if (!b) return;
+    const name = getBuildingConfig(b.configId)?.name ?? b.configId;
+    openContextMenu(x, y, name, [
+      {
+        label: `Продать за 🪙 ${getRefund(b.configId)}`,
+        confirm: "Точно продать?",
+        action: () => this.store.sellBuilding(b.id),
+      },
+    ]);
   }
 }

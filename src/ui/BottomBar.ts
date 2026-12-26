@@ -1,6 +1,6 @@
 import { getCropConfig } from "../data/crops";
-import { countReady } from "../systems/Progress";
 import { GameStore } from "../state/GameStore";
+import { countReady } from "../systems/Progress";
 
 export function createBottomBar(
   store: GameStore,
@@ -11,11 +11,29 @@ export function createBottomBar(
   bar.className = "bottom-bar";
 
   const btnShop = document.createElement("button");
-  btnShop.textContent = "Магазин";
+  btnShop.className = "sprite-btn";
+  btnShop.title = "Магазин";
+  btnShop.setAttribute("aria-label", "Магазин");
+
+  const shopImg = document.createElement("img");
+  shopImg.src = "/ui/shop.png";
+  shopImg.alt = "Магазин";
+  shopImg.draggable = false;
+
+  btnShop.append(shopImg);
   btnShop.addEventListener("click", () => onOpenShop());
 
   const btnInv = document.createElement("button");
-  btnInv.textContent = "Склад";
+  btnInv.className = "sprite-btn";
+  btnInv.title = "Склад";
+  btnInv.setAttribute("aria-label", "Склад");
+
+  const invImg = document.createElement("img");
+  invImg.src = "/ui/hangar_ui.png";
+  invImg.alt = "Склад";
+  invImg.draggable = false;
+
+  btnInv.append(invImg);
   btnInv.addEventListener("click", () => onToggleInventory());
 
   const readyBadge = document.createElement("span");

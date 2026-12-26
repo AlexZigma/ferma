@@ -91,6 +91,38 @@ export const CROPS: CropConfig[] = [
     yieldAmount: 5,
     xp: 5,
   },
+  {
+    id: "coffee",
+    name: "Кофе",
+    costGold: 80,
+    growTimeSec: 6 * HOUR,
+    yieldAmount: 5,
+    xp: 5,
+  },
+  {
+    id: "apple",
+    name: "Яблоки",
+    costGold: 60,
+    growTimeSec: 4 * HOUR,
+    yieldAmount: 5,
+    xp: 4,
+  },
+  {
+    id: "pear",
+    name: "Груши",
+    costGold: 80,
+    growTimeSec: 5 * HOUR,
+    yieldAmount: 5,
+    xp: 5,
+  },
+  {
+    id: "plum",
+    name: "Сливы",
+    costGold: 50,
+    growTimeSec: 3 * HOUR,
+    yieldAmount: 5,
+    xp: 3,
+  },
 ];
 
 export function getCropConfig(id: string): CropConfig | undefined {

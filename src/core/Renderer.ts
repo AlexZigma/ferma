@@ -1,15 +1,22 @@
 import { getAnimalConfig } from "../data/animals";
 import { BuildingConfig, getBuildingConfig } from "../data/buildings";
 import { getItemConfig } from "../data/items";
+import { getPlantConfig } from "../data/plants";
 import { WorldBuilding } from "../state/types";
 import { getAnimalStage, getAnimalVisualConfig } from "../systems/AnimalSystem";
 import {
   getFactoryStage,
   getFactoryVisualConfig,
 } from "../systems/FactorySystem";
+import { getPlantStage } from "../systems/plantSystem";
 import { getPlotStage, getPlotVisualConfig } from "../systems/PlotSystem";
 import { compareByDepth } from "./buildingHitTest";
-import { drawBuildingSprite, drawCropSprite } from "./buildingSprite";
+import {
+  drawBuildingSprite,
+  drawCropSprite,
+  drawFruitSprite,
+  drawGhostSprite,
+} from "./buildingSprite";
 import { drawBuilding } from "./BuildingVisuals";
 import { Camera } from "./Camera";
 import { drawHoverHint, HoverHint } from "./HoverHint";
@@ -63,7 +70,7 @@ export class Renderer {
     const cw = this.canvas.clientWidth || window.innerWidth;
     const ch = this.canvas.clientHeight || window.innerHeight;
 
-    ctx.fillStyle = "#1a1f2e";
+    ctx.fillStyle = "#2B811E";
     ctx.fillRect(0, 0, cw, ch);
 
     for (let gy = 0; gy < mapSize; gy++) {
@@ -106,6 +113,14 @@ export class Renderer {
           config: cfg,
         });
       }
+      const plant = getPlantConfig(b.configId);
+      if (
+        plant &&
+        getPlantStage(b) === "ripe" &&
+        !drawFruitSprite(ctx, this.camera, cw, ch, b, baseCfg)
+      ) {
+        this.drawEmoji(ctx, b, cfg, plant.icon, cw, ch); // заглушка
+      }
       if (baseCfg.kind === "pen" && b.animalId) {
         const icon = getAnimalConfig(b.animalId)?.icon;
         if (icon) this.drawEmoji(ctx, b, cfg, icon, cw, ch);
@@ -124,7 +139,19 @@ export class Renderer {
       drawProgressBar(ctx, this.camera, cw, ch, b, cfg);
     }
 
-    if (ghost) {
+    if (
+      ghost &&
+      !drawGhostSprite(
+        ctx,
+        this.camera,
+        cw,
+        ch,
+        ghost.gx,
+        ghost.gy,
+        ghost.config,
+        ghost.valid,
+      )
+    ) {
       const tinted: BuildingConfig = {
         ...ghost.config,
         topColor: ghost.valid

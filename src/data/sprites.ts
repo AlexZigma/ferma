@@ -28,4 +28,10 @@ export const SPRITES: Record<string, string> = {
   cowshed: "sprites/cowshed.png",
   sheepfold: "sprites/sheepfold.png",
   hangar: "sprites/hangar.png",
+  ketchup_factory: "sprites/ketchup_factory.png",
+  coffee_factory: "sprites/coffee_factory.png",
+  jam_factory: "sprites/jam_factory.png",
+
+  apple_plant: "sprites/apple_plant.png",
+  "apple_plant.fruit": "sprites/apple_plant_fruit.png",
 };

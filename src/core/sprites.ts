@@ -1,3 +1,4 @@
+import { ANIMATIONS } from "../data/animations";
 import { CROP_SPRITES } from "../data/cropSprites";
 import { SPRITES } from "../data/sprites";
 
@@ -16,13 +17,21 @@ function load(path: string): HTMLImageElement {
   return img;
 }
 
-/** Первый загруженный спрайт из списка ключей или null (рисуем заглушку). */
+const isReady = (img: HTMLImageElement) => img.complete && img.naturalWidth > 0;
+
 export function getSprite(...keys: string[]): HTMLImageElement | null {
   for (const key of keys) {
+    const frames = ANIMATIONS[key]?.frames.map(load) ?? [];
+    if (frames.length > 0 && frames.every(isReady)) {
+      const fps = ANIMATIONS[key].fps;
+      return frames[
+        Math.floor((performance.now() / 1000) * fps) % frames.length
+      ];
+    }
     const path = SPRITES[key] || CROP_SPRITES[key];
     if (!path) continue;
     const img = load(path);
-    if (img.complete && img.naturalWidth > 0) return img;
+    if (isReady(img)) return img;
   }
   return null;
 }

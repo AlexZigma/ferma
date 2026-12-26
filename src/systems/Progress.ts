@@ -1,5 +1,6 @@
 import { getAnimalConfig } from "../data/animals";
 import { getCropConfig } from "../data/crops";
+import { getPlantConfig } from "../data/plants";
 import { getRecipeConfig } from "../data/recipes";
 import { WorldBuilding } from "../state/types";
 
@@ -17,6 +18,11 @@ export function getProgress(b: WorldBuilding): number | null {
     start = b.fedAt;
     duration = getAnimalConfig(b.animalId)?.produceTimeSec;
   }
+  const tree = getPlantConfig(b.configId);
+  if (tree) {
+    start = b.plantedAt;
+    duration = tree.timeSec;
+  }
   if (!start || !duration) return null;
   return (Date.now() - start) / 1000 / duration;
 }
@@ -29,7 +35,7 @@ export function formatLeft(b: WorldBuilding, progress: number): string {
       ? getRecipeConfig(b.recipeId)?.timeSec
       : b.animalId
         ? getAnimalConfig(b.animalId)?.produceTimeSec
-        : 0;
+        : (getPlantConfig(b.configId)?.timeSec ?? 0);
   const s = Math.ceil((duration ?? 0) * (1 - progress));
   if (s >= 3600)
     return `${Math.floor(s / 3600)} ч ${Math.floor((s % 3600) / 60)} мин`;

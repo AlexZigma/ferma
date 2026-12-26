@@ -7,7 +7,7 @@ const START_RIPE = true;
 
 /** Грядки 3×3 с каждой культурой, по пять в ряд. */
 function createCropPlots(): WorldBuilding[] {
-  return CROPS.map((crop, i) => ({
+  return CROPS.slice(0, 10).map((crop, i) => ({
     id: `b_${i + 1}`,
     configId: "plot",
     gx: (i % 5) * 3,

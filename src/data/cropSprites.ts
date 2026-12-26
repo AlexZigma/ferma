@@ -1,9 +1,9 @@
 /** Пути относительно public/. Пусто = заглушка со значком культуры. */
 export const CROP_SPRITES: Record<string, string> = {
-  seeds: "sprites/seeds.png",
+  seeds: "sprites/plot_tomato_seed.png",
   "plot.growing.potato": "sprites/potato_seed.png",
   "plot.ready.potato": "sprites/potato_ready.png",
-  "plot.growing.tomato": "sprites/tomato_seed.png",
+  "plot.growing.tomato": "sprites/plot_tomato_seed.png",
   "plot.ready.tomato": "sprites/tomato_ready.png",
   "plot.growing.cucumber": "sprites/cucumber_seed.png",
   "plot.ready.cucumber": "sprites/cucumber_ready.png",
@@ -21,4 +21,12 @@ export const CROP_SPRITES: Record<string, string> = {
   "plot.ready.pumpkin": "sprites/pumpkin_ready.png",
   "plot.growing.eggplant": "sprites/eggplant_seed.png",
   "plot.ready.eggplant": "sprites/eggplant_ready.png",
+  "plot.growing.coffee": "",
+  "plot.ready.coffee": "",
+  "plot.growing.apple": "",
+  "plot.ready.apple": "",
+  "plot.growing.pear": "",
+  "plot.ready.pear": "",
+  "plot.growing.plum": "",
+  "plot.ready.plum": "",
 };

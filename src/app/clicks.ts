@@ -15,19 +15,15 @@ export function handleBuildingClick(
   if (kind === "plot") handlePlotClick(b, store, ui);
   else if (kind === "factory") handleFactoryClick(b, store, ui);
   else if (kind === "pen") handlePenClick(b, store, ui);
+  else if (kind === "plant") store.harvestPlant(b.id);
 }
 
-function handlePlotClick(
-  b: WorldBuilding,
-  store: GameStore,
-  ui: Panels,
-): void {
+function handlePlotClick(b: WorldBuilding, store: GameStore, ui: Panels): void {
   const stage = getPlotStage(b);
   if (stage === "unplowed") {
     store.plowPlot(b.id);
   } else if (stage === "plowed") {
-    if (store.selectedSeed)
-      store.plantSeed(b.id, store.selectedSeed);
+    if (store.selectedSeed) store.plantSeed(b.id, store.selectedSeed);
     else ui.shop.open();
   } else if (stage === "ready") {
     store.harvestPlot(b.id);
@@ -49,11 +45,7 @@ function handleFactoryClick(
   }
 }
 
-function handlePenClick(
-  b: WorldBuilding,
-  store: GameStore,
-  ui: Panels,
-): void {
+function handlePenClick(b: WorldBuilding, store: GameStore, ui: Panels): void {
   const stage = getAnimalStage(b);
   if (stage === "empty") {
     ui.shop.close();

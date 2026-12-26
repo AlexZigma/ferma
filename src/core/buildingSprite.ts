@@ -136,3 +136,55 @@ export function drawCropSprite(
   ctx.drawImage(r.img, r.x, r.y, r.w, r.h);
   return true;
 }
+
+export function drawFruitSprite(
+  ctx: CanvasRenderingContext2D,
+  camera: Camera,
+  cw: number,
+  ch: number,
+  b: WorldBuilding,
+  cfg: BuildingConfig,
+): boolean {
+  const r = spriteRect(camera, cw, ch, b, cfg, [`${b.configId}.fruit`]);
+  if (!r) return false;
+  ctx.drawImage(r.img, r.x, r.y, r.w, r.h);
+  return true;
+}
+
+export function drawGhostSprite(
+  ctx: CanvasRenderingContext2D,
+  camera: Camera,
+  cw: number,
+  ch: number,
+  gx: number,
+  gy: number,
+  cfg: BuildingConfig,
+  valid: boolean,
+): boolean {
+  const b: WorldBuilding = { id: "ghost", configId: cfg.id, gx, gy };
+  if (cfg.kind === "plot") b.stage = "unplowed";
+  const r = spriteRect(camera, cw, ch, b, cfg);
+  if (!r) return false;
+
+  // площадка под зданием: можно или нельзя
+  ctx.beginPath();
+  for (const [x, y] of [
+    [gx, gy],
+    [gx + cfg.width, gy],
+    [gx + cfg.width, gy + cfg.height],
+    [gx, gy + cfg.height],
+  ]) {
+    const world = gridToWorld(x, y);
+    const p = camera.worldToScreen(world.x, world.y, cw, ch);
+    ctx.lineTo(p.sx, p.sy);
+  }
+  ctx.closePath();
+  ctx.fillStyle = valid ? "rgba(80,220,120,0.45)" : "rgba(230,80,80,0.45)";
+  ctx.fill();
+
+  ctx.save();
+  ctx.globalAlpha = 0.7;
+  ctx.drawImage(r.img, r.x, r.y, r.w, r.h);
+  ctx.restore();
+  return true;
+}

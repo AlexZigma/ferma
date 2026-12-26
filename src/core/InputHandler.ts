@@ -6,6 +6,7 @@ export interface InputCallbacks {
   onZoom: (sx: number, sy: number, factor: number) => void;
   onClick: (sx: number, sy: number) => void;
   onCancel: () => void;
+  onContext: (clientX: number, clientY: number) => void;
 }
 
 export function attachInputHandlers(
@@ -20,7 +21,7 @@ export function attachInputHandlers(
 
   canvas.addEventListener("mousedown", (e) => {
     if (e.button === 2) {
-      cb.onCancel();
+      cb.onContext(e.clientX, e.clientY);
       return;
     }
     if (e.button !== 0) return;

@@ -1,4 +1,12 @@
-export type BuildingKind = "plot" | "decor" | "factory" | "pen" | "storage";
+import { PLANTS } from "./plants";
+
+export type BuildingKind =
+  | "plot"
+  | "decor"
+  | "factory"
+  | "pen"
+  | "storage"
+  | "plant";
 
 export interface BuildingConfig {
   id: string;
@@ -19,14 +27,28 @@ export const BUILDINGS: BuildingConfig[] = [
     id: "plot",
     name: "Грядка",
     kind: "plot",
-    width: 3,
-    height: 3,
+    width: 2,
+    height: 2,
     costGold: 50,
     visualHeight: 6,
     topColor: "#8a6a44",
     sideColor: "#6a4e2f",
     sideColorDark: "#4a351c",
   },
+  ...PLANTS.map(
+    (p): BuildingConfig => ({
+      id: p.id,
+      name: p.name,
+      kind: "plant",
+      costGold: p.costGold,
+      width: p.group === "tree" ? 2 : 1,
+      height: p.group === "tree" ? 2 : 1,
+      visualHeight: p.group === "tree" ? 50 : 24,
+      topColor: "#5fae52",
+      sideColor: "#458a3b",
+      sideColorDark: "#2f6328",
+    }),
+  ),
   // Декор
   {
     id: "flowerbed",
@@ -101,13 +123,49 @@ export const BUILDINGS: BuildingConfig[] = [
     sideColor: "#a89c8a",
     sideColorDark: "#726958",
   },
+  {
+    id: "ketchup_factory",
+    name: "Завод кетчупа",
+    kind: "factory",
+    width: 3,
+    height: 4,
+    costGold: 800,
+    visualHeight: 45,
+    topColor: "#e86a55",
+    sideColor: "#b84535",
+    sideColorDark: "#7e2c22",
+  },
+  {
+    id: "coffee_factory",
+    name: "Завод кофе",
+    kind: "factory",
+    width: 3,
+    height: 4,
+    costGold: 900,
+    visualHeight: 45,
+    topColor: "#a9805a",
+    sideColor: "#7d5a3c",
+    sideColorDark: "#523a26",
+  },
+  {
+    id: "jam_factory",
+    name: "Завод джема",
+    kind: "factory",
+    width: 3,
+    height: 4,
+    costGold: 1100,
+    visualHeight: 45,
+    topColor: "#c06aa0",
+    sideColor: "#944d7a",
+    sideColorDark: "#643253",
+  },
   // Загоны
   {
     id: "chicken_coop",
     name: "Курятник",
     kind: "pen",
-    width: 2,
-    height: 2,
+    width: 3,
+    height: 3,
     costGold: 250,
     visualHeight: 30,
     topColor: "#d0b880",
@@ -142,8 +200,8 @@ export const BUILDINGS: BuildingConfig[] = [
     id: "hangar",
     name: "Ангар",
     kind: "storage",
-    width: 2,
-    height: 2,
+    width: 4,
+    height: 4,
     costGold: 500,
     visualHeight: 40,
     topColor: "#b8c0c8",

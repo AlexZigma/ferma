@@ -41,6 +41,37 @@ export const RECIPES: RecipeConfig[] = [
     outputAmount: 1,
     timeSec: 12,
   },
+  {
+    id: "ketchup",
+    factoryId: "ketchup_factory",
+    name: "Кетчуп",
+    inputs: [{ itemId: "tomato", amount: 5 }],
+    outputItemId: "ketchup",
+    outputAmount: 1,
+    timeSec: 1800, // 30 минут; для проверки поставьте 10
+  },
+  {
+    id: "coffee_drink",
+    factoryId: "coffee_factory",
+    name: "Кофе",
+    inputs: [{ itemId: "coffee", amount: 5 }],
+    outputItemId: "coffee_drink",
+    outputAmount: 1,
+    timeSec: 1800, // для проверки поставьте 10
+  },
+  ...[
+    { fruit: "apple", name: "Яблочный джем" },
+    { fruit: "pear", name: "Грушевый джем" },
+    { fruit: "plum", name: "Сливовый джем" },
+  ].map(({ fruit, name }) => ({
+    id: `${fruit}_jam`,
+    factoryId: "jam_factory",
+    name,
+    inputs: [{ itemId: fruit, amount: 5 }],
+    outputItemId: `${fruit}_jam`,
+    outputAmount: 1,
+    timeSec: 1800, // для проверки поставьте 10
+  })),
 ];
 
 export function getRecipeConfig(id: string): RecipeConfig | undefined {
