@@ -1,6 +1,7 @@
 import { getItemConfig } from "../data/items";
 import { getRecipesForFactory, RecipeConfig } from "../data/recipes";
 import { GameStore } from "../state/GameStore";
+import { enqueue } from "../systems/actionQueue";
 
 export interface RecipePanelHandle {
   root: HTMLElement;
@@ -69,8 +70,8 @@ export function createRecipePanel(store: GameStore): RecipePanelHandle {
     btn.addEventListener("click", () => {
       if (!currentBuildingId) return;
       const bid = currentBuildingId;
-      const ok = store.startCraft(bid, r.id);
-      if (ok) close();
+      enqueue("craft", bid, () => store.startCraft(bid, r.id));
+      close();
     });
 
     return btn;

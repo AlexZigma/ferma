@@ -10,6 +10,7 @@ import {
 } from "../systems/FactorySystem";
 import { getPlantStage } from "../systems/plantSystem";
 import { getPlotStage, getPlotVisualConfig } from "../systems/PlotSystem";
+import { drawAction } from "./actionOverlay";
 import { compareByDepth } from "./buildingHitTest";
 import {
   drawBuildingSprite,
@@ -137,6 +138,7 @@ export class Renderer {
       if (!base) continue;
       const cfg = this.getVisualConfigFor(b, base);
       drawProgressBar(ctx, this.camera, cw, ch, b, cfg);
+      drawAction(ctx, this.camera, cw, ch, b, cfg);
     }
 
     if (

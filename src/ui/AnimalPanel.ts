@@ -1,6 +1,7 @@
 import { AnimalConfig, getAnimalsForPen } from "../data/animals";
 import { getItemConfig } from "../data/items";
 import { GameStore } from "../state/GameStore";
+import { enqueue } from "../systems/actionQueue";
 
 export interface AnimalPanelHandle {
   root: HTMLElement;
@@ -59,8 +60,8 @@ export function createAnimalPanel(store: GameStore): AnimalPanelHandle {
     btn.addEventListener("click", () => {
       if (!currentBuildingId) return;
       const bid = currentBuildingId;
-      const ok = store.buyAnimal(bid, a.id);
-      if (ok) close();
+      enqueue("animal", bid, () => store.buyAnimal(bid, a.id));
+      close();
     });
 
     return btn;

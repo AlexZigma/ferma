@@ -1,6 +1,7 @@
 import { getBuildingConfig } from "../data/buildings";
 import type { GameStore } from "../state/GameStore";
 import type { WorldBuilding } from "../state/types";
+import { removeFromQueue } from "./actionQueue";
 
 export function startPlacement(this: GameStore, configId: string): boolean {
   const cfg = getBuildingConfig(configId);
@@ -85,5 +86,6 @@ export function sellBuilding(this: GameStore, id: string): void {
   const b = this.buildings.find((x) => x.id === id);
   if (!b) return;
   this.gold += getRefund(b.configId);
+  removeFromQueue(id);
   this.removeBuilding(id); // удаляет, сохраняет и обновляет UI
 }

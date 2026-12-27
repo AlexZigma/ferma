@@ -24,7 +24,6 @@ export function plantSeed(
   b.stage = "planted";
   b.cropId = cropId;
   b.plantedAt = Date.now();
-  this.selectedSeed = null;
   this.commit();
   return true;
 }

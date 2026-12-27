@@ -3,6 +3,7 @@ import { computeHint } from "../app/hint";
 import { createPanels, Panels } from "../app/panels";
 import { getBuildingConfig } from "../data/buildings";
 import { GameStore } from "../state/GameStore";
+import { updateQueue } from "../systems/actionQueue";
 import { getRefund } from "../systems/placement";
 import { openContextMenu } from "../ui/ContextMenu";
 import { Camera } from "./Camera";
@@ -48,6 +49,7 @@ export class Engine {
   }
 
   private render(): void {
+    updateQueue();
     this.renderer.hovered = null;
 
     const cw = this.canvas.clientWidth || window.innerWidth;
@@ -175,6 +177,11 @@ export class Engine {
   }
 
   private showMenu(x: number, y: number): void {
+    if (this.store.selectedSeed) {
+      this.store.selectedSeed = null;
+      this.store.emit();
+      return;
+    }
     if (this.store.placement) {
       this.store.cancelPlacement();
       return;

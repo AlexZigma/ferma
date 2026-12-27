@@ -1,5 +1,6 @@
 import { BUILDINGS } from "../data/buildings";
 import { BASE_MAP_SIZE } from "../data/map";
+import { clearQueue } from "../systems/actionQueue";
 import * as animalActions from "../systems/animalActions";
 import * as economy from "../systems/economy";
 import * as factoryActions from "../systems/factoryActions";
@@ -104,6 +105,7 @@ export class GameStore {
   reset(): void {
     this.gold = 1000;
     this.rubies = 0;
+    clearQueue();
     this.xp = 0;
     this.mapSize = BASE_MAP_SIZE;
     this.inventory = {};
