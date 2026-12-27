@@ -1,7 +1,6 @@
 import { getBuildingConfig, type BuildingConfig } from "../data/buildings";
 import type { WorldBuilding } from "../state/types";
-import { getAnimalStage } from "../systems/AnimalSystem";
-import { getFactoryStage } from "../systems/FactorySystem";
+import { KINDS } from "../systems/kinds";
 import { getPlotStage } from "../systems/PlotSystem";
 import { compareByDepth } from "./buildingHitTest";
 import type { Camera } from "./Camera";
@@ -9,15 +8,8 @@ import { gridToWorld } from "./iso";
 import { getSprite } from "./sprites";
 
 export function spriteKeys(b: WorldBuilding, cfg: BuildingConfig): string[] {
-  const id = b.configId;
-  let stage = "";
-  if (cfg.kind === "plot") stage = b.cropId ? "plowed" : getPlotStage(b);
-  else if (cfg.kind === "factory") stage = getFactoryStage(b);
-  else if (cfg.kind === "pen") stage = getAnimalStage(b);
-  if (!stage) return [id];
-  const keys = [`${id}.${stage}`, id];
-
-  return keys;
+  const stage = KINDS[cfg.kind]?.spriteStage(b);
+  return stage ? [`${b.configId}.${stage}`, b.configId] : [b.configId];
 }
 
 function spriteRect(

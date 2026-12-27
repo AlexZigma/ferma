@@ -7,6 +7,14 @@ import { getFactoryStage } from "../systems/FactorySystem";
 import { getPlotStage } from "../systems/PlotSystem";
 import type { Panels } from "./panels";
 
+const CLICKS = {
+  plot: handlePlotClick,
+  factory: handleFactoryClick,
+  pen: handlePenClick,
+  plant: (b: WorldBuilding, store: GameStore) =>
+    enqueue("harvest", b.id, () => store.harvestPlant(b.id)),
+};
+
 export function handleBuildingClick(
   b: WorldBuilding,
   store: GameStore,
@@ -14,11 +22,7 @@ export function handleBuildingClick(
 ): void {
   if (queuePosition(b.id) >= 0) return;
   const kind = getBuildingConfig(b.configId)?.kind;
-  if (kind === "plot") handlePlotClick(b, store, ui);
-  else if (kind === "factory") handleFactoryClick(b, store, ui);
-  else if (kind === "pen") handlePenClick(b, store, ui);
-  else if (kind === "plant")
-    enqueue("harvest", b.id, () => store.harvestPlant(b.id));
+  if (kind && kind in CLICKS) CLICKS[kind as keyof typeof CLICKS](b, store, ui);
 }
 
 function handlePlotClick(b: WorldBuilding, store: GameStore, ui: Panels): void {

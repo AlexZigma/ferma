@@ -1,25 +1,16 @@
 import { getNextExpansion } from "../data/map";
 import { GameStore } from "../state/GameStore";
+import { createPill } from "./Pill";
+
+const XP_PER_LEVEL = 100;
 
 export function createTopBar(store: GameStore): HTMLElement {
   const bar = document.createElement("div");
   bar.className = "top-bar";
 
-  const gold = document.createElement("span");
-  gold.className = "money";
-  const goldValue = document.createElement("span");
-  const coin = document.createElement("span");
-  coin.className = "coin";
-  coin.textContent = "🌾"; // значок на монете
-  gold.append(goldValue, coin);
-
-  const rubies = document.createElement("span");
-  rubies.className = "money";
-  const rubyValue = document.createElement("span");
-  const gem = document.createElement("span");
-  gem.className = "coin ruby";
-  gem.textContent = "💎";
-  rubies.append(rubyValue, gem);
+  const gold = createPill("🌾");
+  const rubies = createPill("💎", "ruby");
+  const xp = createPill("", "xp");
 
   // Демо-кнопка пополнения донатной валюты.
   // Рубины нельзя заработать в игре — они покупаются только за реальные деньги.
@@ -39,14 +30,6 @@ export function createTopBar(store: GameStore): HTMLElement {
     if (confirm(q)) store.expandMap();
   });
 
-  const XP_PER_LEVEL = 100;
-  const xp = document.createElement("span");
-  xp.className = "money xp";
-  const xpValue = document.createElement("span");
-  const level = document.createElement("span");
-  level.className = "coin";
-  xp.append(xpValue, level);
-
   const reset = document.createElement("button");
   reset.textContent = "Сброс";
   reset.title = "Сбросить сохранение";
@@ -55,25 +38,27 @@ export function createTopBar(store: GameStore): HTMLElement {
   });
 
   const update = (): void => {
-    goldValue.textContent = store.gold.toLocaleString("ru-RU");
-    rubyValue.textContent = store.rubies.toLocaleString("ru-RU");
+    gold.set(store.gold.toLocaleString("ru-RU"));
+    rubies.set(store.rubies.toLocaleString("ru-RU"));
+    const current = store.xp % XP_PER_LEVEL;
+    xp.set(`${current} / ${XP_PER_LEVEL}`, current / XP_PER_LEVEL);
+    xp.root.lastElementChild!.textContent = String(
+      Math.floor(store.xp / XP_PER_LEVEL) + 1,
+    );
+    xp.root.title = `Всего опыта: ${store.xp}`;
+
     const next = getNextExpansion(store.mapSize);
     expand.textContent = next
       ? `Карта ${next.size}×${next.size} · 💎${next.costRubies}`
       : `Карта ${store.mapSize}×${store.mapSize} (макс.)`;
 
-    const current = store.xp % XP_PER_LEVEL;
-    xpValue.textContent = `${current} / ${XP_PER_LEVEL}`;
-    level.textContent = String(Math.floor(store.xp / XP_PER_LEVEL) + 1);
-    xp.style.setProperty("--fill", `${(current / XP_PER_LEVEL) * 100}%`);
-    xp.title = `Всего опыта: ${store.xp}`;
-    reset.before(xp);
+    reset.before(xp.root);
     expand.disabled = !next || store.rubies < next.costRubies;
   };
   update();
   store.subscribe(update);
 
-  bar.append(gold, rubies, topup, expand, reset);
+  bar.append(gold.root, rubies.root, topup, expand, reset);
   if (import.meta.env.DEV) {
     const cheat = document.createElement("button");
     cheat.textContent = "💰 Тест";

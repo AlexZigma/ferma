@@ -9,9 +9,9 @@
  * Стадии завода: idle, crafting, ready. Загона: empty, hungry, producing, ready.
  */
 export const SPRITES: Record<string, string> = {
-  ground: "sprites/grass.png",
+  ground: "sprites/ground/grass.png",
 
-  plot: "sprites/plot.png",
+  plot: "sprites/crops/plot.png",
   "plot.unplowed": "",
   "plot.plowed": "",
   "plot.planted": "",
@@ -22,16 +22,16 @@ export const SPRITES: Record<string, string> = {
   bench: "",
   fountain: "",
   cheese_dairy: "sprites/cheese_dairy.png",
-  bakery: "",
-  mill: "sprites/mill.png",
-  chicken_coop: "sprites/chicken_coop.png",
-  cowshed: "sprites/cowshed.png",
-  sheepfold: "sprites/sheepfold.png",
-  hangar: "sprites/hangar.png",
-  ketchup_factory: "sprites/ketchup_factory.png",
-  coffee_factory: "sprites/coffee_factory.png",
-  jam_factory: "sprites/jam_factory.png",
+  bakery: "sprites/buildings/bakery.png",
+  mill: "sprites/buildings/mill.png",
+  chicken_coop: "sprites/buildings/chicken_coop.png",
+  cowshed: "sprites/buildings/cowshed.png",
+  sheepfold: "sprites/buildings/sheepfold.png",
+  hangar: "sprites/buildings/hangar.png",
+  ketchup_factory: "sprites/buildings/ketchup_factory.png",
+  coffee_factory: "sprites/buildings/coffee_factory.png",
+  jam_factory: "sprites/buildings/jam_factory.png",
 
-  apple_plant: "sprites/apple_plant.png",
-  "apple_plant.fruit": "sprites/apple_plant_fruit.png",
+  apple_plant: "sprites/plants/apple_plant.png",
+  "apple_plant.fruit": "sprites/plants/apple_plant_fruit.png",
 };

@@ -8,7 +8,7 @@ import {
   getFactoryStage,
   getFactoryVisualConfig,
 } from "../systems/FactorySystem";
-import { getPlantStage } from "../systems/plantSystem";
+import { getPlantStage } from "../systems/PlantSystem";
 import { getPlotStage, getPlotVisualConfig } from "../systems/PlotSystem";
 import { drawAction } from "./actionOverlay";
 import { compareByDepth } from "./buildingHitTest";

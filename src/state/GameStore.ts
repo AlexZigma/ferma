@@ -5,7 +5,7 @@ import * as animalActions from "../systems/animalActions";
 import * as economy from "../systems/economy";
 import * as factoryActions from "../systems/factoryActions";
 import * as placement from "../systems/placement";
-import { harvestPlant } from "../systems/plantSystem";
+import { harvestPlant } from "../systems/PlantSystem";
 import * as plotActions from "../systems/plotActions";
 import { loadFromStorage, saveToStorage } from "./SaveCodec";
 import { createStartBuildings } from "./startLayout";
