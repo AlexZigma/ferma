@@ -25,27 +25,6 @@ export function drawTile(
   ctx.stroke();
 }
 
-export function drawTileHighlight(
-  ctx: CanvasRenderingContext2D,
-  camera: Camera,
-  gx: number,
-  gy: number,
-  cw: number,
-  ch: number,
-  fill: string,
-): void {
-  const corners = tileCorners(camera, gx, gy, cw, ch);
-    ctx.beginPath();
-  ctx.moveTo(corners[0].sx, corners[0].sy);
-  for (let i = 1; i < 4; i++) ctx.lineTo(corners[i].sx, corners[i].sy);
-  ctx.closePath();
-  ctx.fillStyle = fill;
-  ctx.fill();
-  ctx.strokeStyle = "rgba(180,255,210,0.9)";
-  ctx.lineWidth = 2;
-  ctx.stroke();
-}
-
 function tileCorners(
   camera: Camera,
   gx: number,

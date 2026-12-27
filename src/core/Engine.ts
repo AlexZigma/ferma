@@ -9,7 +9,7 @@ import { openContextMenu } from "../ui/ContextMenu";
 import { Camera } from "./Camera";
 import { HoverHint } from "./HoverHint";
 import { attachInputHandlers } from "./InputHandler";
-import { HoverTile, PlacementPreview, Renderer } from "./Renderer";
+import { PlacementPreview, Renderer } from "./Renderer";
 import { findBuildingAtGrid } from "./buildingHitTest";
 import { findSpriteAt } from "./buildingSprite";
 import { worldToGrid } from "./iso";
@@ -57,7 +57,6 @@ export class Engine {
     const cw = this.canvas.clientWidth || window.innerWidth;
     const ch = this.canvas.clientHeight || window.innerHeight;
 
-    let hover: HoverTile | null = null;
     let ghost: PlacementPreview | null = null;
     let hint: HoverHint | null = null;
 
@@ -78,8 +77,6 @@ export class Engine {
         gy >= 0 &&
         gy < this.store.mapSize
       ) {
-        hover = { gx, gy };
-
         if (this.store.placement) {
           const cfg = getBuildingConfig(this.store.placement.configId);
           if (cfg) {
@@ -114,7 +111,6 @@ export class Engine {
     this.renderer.render(
       this.store.mapSize,
       this.store.buildings,
-      hover,
       ghost,
       hint,
     );

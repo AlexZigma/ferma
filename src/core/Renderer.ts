@@ -24,12 +24,7 @@ import { drawSurfaces } from "./drawSurfaces";
 import { drawHoverHint, HoverHint } from "./HoverHint";
 import { gridToWorld } from "./iso";
 import { drawProgressBar } from "./ProgressBars";
-import { drawTile, drawTileHighlight } from "./tiles";
-
-export interface HoverTile {
-  gx: number;
-  gy: number;
-}
+import { drawTile } from "./tiles";
 
 export interface PlacementPreview {
   gx: number;
@@ -65,7 +60,6 @@ export class Renderer {
   render(
     mapSize: number,
     buildings: WorldBuilding[],
-    hover: HoverTile | null,
     ghost: PlacementPreview | null,
     hint: HoverHint | null,
   ): void {
@@ -83,18 +77,6 @@ export class Renderer {
     }
 
     drawSurfaces(ctx, this.camera, this.surfaces, mapSize, cw, ch);
-
-    if (hover && !ghost) {
-      drawTileHighlight(
-        ctx,
-        this.camera,
-        hover.gx,
-        hover.gy,
-        cw,
-        ch,
-        "rgba(120,220,160,0.30)",
-      );
-    }
 
     const sorted = [...buildings].sort(compareByDepth);
     for (const b of sorted) {
