@@ -49,6 +49,8 @@ export class Engine {
   }
 
   private render(): void {
+    this.renderer.surfaces = this.store.surfaces;
+
     updateQueue();
     this.renderer.hovered = null;
 
@@ -93,7 +95,7 @@ export class Engine {
             );
             ghost = { gx: px, gy: py, config: cfg, valid };
           }
-        } else {
+        } else if (!this.store.brush) {
           const b =
             findSpriteAt(
               this.camera,
@@ -161,6 +163,11 @@ export class Engine {
     )
       return;
 
+    if (this.store.brush) {
+      this.store.paint(gx, gy);
+      return;
+    }
+
     if (this.store.placement) {
       const cfg = getBuildingConfig(this.store.placement.configId);
       if (!cfg) return;
@@ -182,7 +189,7 @@ export class Engine {
       this.store.emit();
       return;
     }
-    if (this.store.placement) {
+    if (this.store.placement || this.store.brush) {
       this.store.cancelPlacement();
       return;
     }

@@ -7,14 +7,16 @@ export type ActionType =
   | "craft"
   | "animal";
 
+const sec = 0.1;
+
 export const ACTIONS: Record<ActionType, { label: string; sec: number }> = {
-  plow: { label: "Вспашка", sec: 3 },
-  plant: { label: "Посадка", sec: 2 },
-  harvest: { label: "Сбор урожая", sec: 3 },
-  collect: { label: "Сбор", sec: 2 },
-  feed: { label: "Кормление", sec: 2 },
-  craft: { label: "Загрузка", sec: 2 },
-  animal: { label: "Заселение", sec: 2 },
+  plow: { label: "Вспашка", sec: 3 * sec },
+  plant: { label: "Посадка", sec: 2 * sec },
+  harvest: { label: "Сбор урожая", sec: 3 * sec },
+  collect: { label: "Сбор", sec: 2 * sec },
+  feed: { label: "Кормление", sec: 2 * sec },
+  craft: { label: "Загрузка", sec: 2 * sec },
+  animal: { label: "Заселение", sec: 2 * sec },
 };
 
 interface Action {

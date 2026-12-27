@@ -20,6 +20,7 @@ import {
 } from "./buildingSprite";
 import { drawBuilding } from "./BuildingVisuals";
 import { Camera } from "./Camera";
+import { drawSurfaces } from "./drawSurfaces";
 import { drawHoverHint, HoverHint } from "./HoverHint";
 import { gridToWorld } from "./iso";
 import { drawProgressBar } from "./ProgressBars";
@@ -42,6 +43,7 @@ export class Renderer {
   private camera: Camera;
   private canvas: HTMLCanvasElement;
   hovered: WorldBuilding | null = null;
+  surfaces: Record<string, string> = {};
 
   constructor(canvas: HTMLCanvasElement, camera: Camera) {
     this.canvas = canvas;
@@ -79,6 +81,8 @@ export class Renderer {
         drawTile(ctx, this.camera, gx, gy, cw, ch);
       }
     }
+
+    drawSurfaces(ctx, this.camera, this.surfaces, mapSize, cw, ch);
 
     if (hover && !ghost) {
       drawTileHighlight(

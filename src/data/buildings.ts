@@ -19,6 +19,7 @@ export interface BuildingConfig {
   topColor: string;
   sideColor: string;
   sideColorDark: string;
+  surface?: "water";
 }
 
 export const BUILDINGS: BuildingConfig[] = [
@@ -49,6 +50,19 @@ export const BUILDINGS: BuildingConfig[] = [
       sideColorDark: "#2f6328",
     }),
   ),
+  {
+    id: "lily",
+    name: "Кувшинки",
+    kind: "decor",
+    surface: "water",
+    width: 1,
+    height: 1,
+    costGold: 150,
+    visualHeight: 8,
+    topColor: "#6fbf5a",
+    sideColor: "#4f9a40",
+    sideColorDark: "#35702c",
+  },
   // Декор
   {
     id: "flowerbed",

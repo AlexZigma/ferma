@@ -12,7 +12,7 @@ export const SPRITES: Record<string, string> = {
   ground: "sprites/ground/grass.png",
 
   plot: "sprites/crops/plot.png",
-  "plot.unplowed": "",
+  "plot.unplowed": "sprites/crops/plot_unplowed.png",
   "plot.plowed": "",
   "plot.planted": "",
   "plot.growing": "",
@@ -33,5 +33,8 @@ export const SPRITES: Record<string, string> = {
   jam_factory: "sprites/buildings/jam_factory.png",
 
   apple_plant: "sprites/plants/apple_plant.png",
-  "apple_plant.fruit": "sprites/plants/apple_plant_fruit.png",
+  "apple_plant.fruit": "sprites/plants/apple_plant_ready.png",
+  pomegranate_plant: "sprites/plants/pomegranate_plant.png",
+  "pomegranate_plant.fruit": "sprites/plants/pomegranate_plant_ready.png",
+  pear_plant: "sprites/plants/pear_plant.png",
 };

@@ -7,6 +7,7 @@ import * as factoryActions from "../systems/factoryActions";
 import * as placement from "../systems/placement";
 import { harvestPlant } from "../systems/PlantSystem";
 import * as plotActions from "../systems/plotActions";
+import { paint, startBrush } from "../systems/surfacePaint";
 import { loadFromStorage, saveToStorage } from "./SaveCodec";
 import { createStartBuildings } from "./startLayout";
 import { PlacementState, StoredPlotStage, WorldBuilding } from "./types";
@@ -24,6 +25,10 @@ export class GameStore {
   buildings: WorldBuilding[] = [];
   placement: PlacementState | null = null;
   selectedSeed: string | null = null;
+  surfaces: Record<string, string> = {};
+  brush: string | null = null;
+  startBrush = startBrush;
+  paint = paint;
 
   private listeners = new Set<StoreListener>();
   nextId = 1;
@@ -59,6 +64,8 @@ export class GameStore {
       this.placeStartBuildings();
       return;
     }
+    if (loaded.surfaces) this.surfaces = loaded.surfaces;
+
     if (typeof loaded.gold === "number") this.gold = loaded.gold;
     if (typeof loaded.rubies === "number") this.rubies = loaded.rubies;
     if (typeof loaded.mapSize === "number") this.mapSize = loaded.mapSize;
@@ -98,6 +105,7 @@ export class GameStore {
       mapSize: this.mapSize,
       inventory: this.inventory,
       buildings: this.buildings,
+      surfaces: this.surfaces,
     });
     this.emit();
   }
@@ -113,6 +121,8 @@ export class GameStore {
     this.placement = null;
     this.selectedSeed = null;
     this.placeStartBuildings();
+    this.surfaces = {};
+    this.brush = null;
     this.commit();
   }
 }

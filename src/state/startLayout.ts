@@ -24,23 +24,23 @@ export function createStartBuildings(mapSize: number): WorldBuilding[] {
   const plots = createCropPlots();
   let gy = 7;
   let rowHeight = 0;
-  const others = BUILDINGS.filter((cfg) => cfg.kind !== "plot").map(
-    (cfg, i) => {
-      if (gx + cfg.width > mapSize) {
-        gx = 1;
-        gy += rowHeight + 1;
-        rowHeight = 0;
-      }
-      const b: WorldBuilding = {
-        id: `b_${plots.length + i + 1}`,
-        configId: cfg.id,
-        gx,
-        gy,
-      };
-      gx += cfg.width + 1;
-      rowHeight = Math.max(rowHeight, cfg.height);
-      return b;
-    },
-  );
+  const others = BUILDINGS.filter(
+    (cfg) => cfg.kind !== "plot" && !cfg.surface,
+  ).map((cfg, i) => {
+    if (gx + cfg.width > mapSize) {
+      gx = 1;
+      gy += rowHeight + 1;
+      rowHeight = 0;
+    }
+    const b: WorldBuilding = {
+      id: `b_${plots.length + i + 1}`,
+      configId: cfg.id,
+      gx,
+      gy,
+    };
+    gx += cfg.width + 1;
+    rowHeight = Math.max(rowHeight, cfg.height);
+    return b;
+  });
   return [...plots, ...others];
 }

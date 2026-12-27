@@ -4,6 +4,7 @@ import { CROPS } from "../data/crops";
 import { getItemConfig } from "../data/items";
 import { PLANTS } from "../data/plants";
 import { SPRITES } from "../data/sprites";
+import { SURFACES } from "../data/surfaces";
 import { GameStore } from "../state/GameStore";
 import { closeModal, el, isModalOpen, openModal, refreshModal } from "./Modal";
 
@@ -151,6 +152,27 @@ export function createShopPanel(store: GameStore): ShopPanelHandle {
           sub: GROUPS.filter(([kind]) =>
             BUILDINGS.some((b) => b.kind === kind),
           ).map(([kind, label]) => ({ label, render: buildings(kind) })),
+        },
+        {
+          label: "Покрытие",
+          render: () =>
+            SURFACES.map((s) => {
+              const node = card(
+                s.name,
+                SPRITES[`surface.${s.id}`],
+                "🟫",
+                "За одну клетку",
+                s.cost,
+                store[s.currency] >= s.cost,
+                () => {
+                  store.startBrush(s.id);
+                  closeModal();
+                },
+              );
+              if (s.currency === "rubies")
+                node.querySelector("button")!.textContent = `💎 ${s.cost}`;
+              return node;
+            }),
         },
       ],
       headerExtra,

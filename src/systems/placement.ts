@@ -8,19 +8,23 @@ export function startPlacement(this: GameStore, configId: string): boolean {
   if (!cfg || this.gold < cfg.costGold) return false;
   this.placement = { configId };
   this.selectedSeed = null;
+  this.brush = null;
   this.emit();
   return true;
 }
 
 export function cancelPlacement(this: GameStore): void {
-  if (!this.placement) return;
+  if (!this.placement && !this.brush) return;
   this.placement = null;
+  this.brush = null;
+
   this.emit();
 }
 
 export function selectSeed(this: GameStore, cropId: string | null): void {
   this.selectedSeed = cropId;
   if (cropId) this.placement = null;
+  this.brush = null;
   this.emit();
 }
 
@@ -34,6 +38,10 @@ export function canPlaceAt(
   const cfg = getBuildingConfig(configId);
   if (!cfg || gx < 0 || gy < 0) return false;
   if (gx + cfg.width > mapSize || gy + cfg.height > mapSize) return false;
+  const need = cfg.surface ?? "grass";
+  for (let x = gx; x < gx + cfg.width; x++)
+    for (let y = gy; y < gy + cfg.height; y++)
+      if ((this.surfaces[`${x},${y}`] ?? "grass") !== need) return false;
   return !this.buildings.some((b) => {
     const bc = getBuildingConfig(b.configId);
     if (!bc) return false;

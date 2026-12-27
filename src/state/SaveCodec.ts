@@ -7,6 +7,7 @@ export interface SaveData {
   mapSize: number;
   inventory: Record<string, number>;
   buildings: WorldBuilding[];
+  surfaces?: Record<string, string>;
 }
 
 const STORAGE_KEY = "farmandia.save.v1";
