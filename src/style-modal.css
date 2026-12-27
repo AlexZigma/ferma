@@ -32,6 +32,31 @@
   grid-template-columns: minmax(0, 1fr);
 }
 
+.modal::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.2;
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center;
+  /* background-image: url(ui/bg.avif); */
+  /* mix-blend-mode: screen; */
+}
+
+.modal > * {
+  position: relative;
+  z-index: 1;
+}
+
+.modal-header button {
+  position: absolute;
+  z-index: 5;
+}
+
 .modal-header {
   grid-area: header;
   display: flex;
@@ -153,7 +178,7 @@
   gap: 10px;
   padding: 10px;
   border-radius: 12px;
-  background: rgba(248, 237, 211, 0.92);
+  background: rgba(248, 237, 211, 0.45);
   border: 1px solid #9e7840;
   align-content: start;
   grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
@@ -266,4 +291,78 @@
 
 .card button {
   grid-area: buy;
+}
+
+.modal-header {
+  grid-area: header;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 2px 34px 6px 4px;
+  color: #ffd53d;
+  font-weight: 900;
+  font-size: 24px;
+  letter-spacing: 0.5px;
+  text-shadow:
+    -1px -1px 0 #3d2107,
+    1px -1px 0 #3d2107,
+    -1px 1px 0 #3d2107,
+    1px 1px 0 #3d2107,
+    0 2px 3px rgba(0, 0, 0, 0.6);
+}
+
+.modal-header-extra {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+  flex-wrap: wrap;
+}
+
+.modal-header .modal-buy-coins {
+  padding: 5px 14px;
+  border: 2px solid #9e4b08;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffb43a 0%, #e0760c 100%);
+  color: #fff;
+  font-weight: 800;
+  font-size: 13px;
+  text-shadow: 0 1px 2px rgba(95, 38, 0, 0.85);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 2px 4px rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+}
+
+.modal-header .modal-buy-coins:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.modal-header .modal-close {
+  position: absolute;
+  top: -14px;
+  right: -14px;
+  z-index: 5;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 3px solid transparent;
+  background:
+    radial-gradient(circle at 35% 30%, #ff6b5b 0%, #b81d13 100%) padding-box,
+    linear-gradient(315deg, #814c07 0%, #c0ae74 100%) border-box;
+  color: #fff;
+  font-size: 20px;
+  font-weight: 900;
+  line-height: 1;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.55);
+  cursor: pointer;
+}
+
+.modal-header .modal-close:hover {
+  filter: brightness(1.1);
+  transform: scale(1.06);
 }

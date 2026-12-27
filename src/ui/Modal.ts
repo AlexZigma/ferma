@@ -22,12 +22,19 @@ export function closeModal(): void {
 export const isModalOpen = (id: string): boolean => current?.id === id;
 export const refreshModal = (): void => current?.draw();
 
-export function openModal(id: string, title: string, tabs: ModalTab[]): void {
+export function openModal(
+  id: string,
+  title: string,
+  tabs: ModalTab[],
+  headerExtra?: HTMLElement,
+): void {
   closeModal();
   const root = el("div", "modal-backdrop");
   const win = el("div", "modal");
-  const head = el("div", "modal-header", title);
+  const head = el("div", "modal-header");
+  const titleNode = el("span", "modal-title", title);
   const close = el("button", "modal-close", "×");
+
   const tabBar = el("div", "modal-tabs");
   const subBar = el("div", "modal-subtabs");
   const body = el("div", "modal-body");
@@ -72,7 +79,10 @@ export function openModal(id: string, title: string, tabs: ModalTab[]): void {
   root.onclick = (e) => {
     if (e.target === root) closeModal();
   };
+  head.append(titleNode);
+  if (headerExtra) head.append(headerExtra);
   head.append(close);
+
   win.append(head, tabBar, subBar, body);
   root.append(win);
   document.body.append(root);

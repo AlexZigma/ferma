@@ -86,45 +86,87 @@ export function createShopPanel(store: GameStore): ShopPanelHandle {
       ),
     );
 
-  const open = (): void =>
-    openModal("shop", "Магазин", [
-      { label: "Семена", render: seeds },
-      {
-        label: "Растения",
-        sub: [
-          ["all", "Весь список"],
-          ["tree", "Деревья"],
-          ["bush", "Кусты"],
-        ].map(([group, label]) => ({
-          label,
-          render: () =>
-            PLANTS.filter((p) => group === "all" || p.group === group).map(
-              (p) =>
-                card(
-                  p.name,
-                  SPRITES[p.id],
-                  p.icon,
-                  `Выручка: ${p.amount * (getItemConfig(p.itemId)?.sellGold ?? 0)}\nГотовность: ${p.timeSec / 3600} ч\nОпыт: ${p.xp}`,
-                  p.costGold,
-                  store.gold >= p.costGold,
-                  () => {
-                    if (store.startPlacement(p.id)) closeModal();
-                  },
-                ),
-            ),
-        })),
-      },
-      {
-        label: "Постройки",
-        sub: GROUPS.filter(([kind]) =>
-          BUILDINGS.some((b) => b.kind === kind),
-        ).map(([kind, label]) => ({ label, render: buildings(kind) })),
-      },
-    ]);
+  const headerExtra = el("div", "modal-header-extra");
+
+  const rubies = el("span", "money");
+  const rubyValue = el("span");
+  const gem = el("span", "coin ruby", "💎");
+  rubies.append(rubyValue, gem);
+
+  const gold = el("span", "money");
+  const goldValue = el("span");
+  const coin = el("span", "coin", "🌾");
+  gold.append(goldValue, coin);
+
+  const buyCoinsBtn = el(
+    "button",
+    "modal-buy-coins",
+    "Купить монеты",
+  ) as HTMLButtonElement;
+  buyCoinsBtn.onclick = () => {
+    alert("Покупка монет пока в разработке (заглушка).");
+  };
+
+  headerExtra.append(rubies, gold, buyCoinsBtn);
+
+  const syncHeader = (): void => {
+    rubyValue.textContent = store.rubies.toLocaleString("ru-RU");
+    goldValue.textContent = store.gold.toLocaleString("ru-RU");
+  };
+
+  const open = (): void => {
+    syncHeader();
+    openModal(
+      "shop",
+      "Магазин",
+      [
+        { label: "Семена", render: seeds },
+        {
+          label: "Растения",
+          sub: [
+            ["all", "Весь список"],
+            ["tree", "Деревья"],
+            ["bush", "Кусты"],
+          ].map(([group, label]) => ({
+            label,
+            render: () =>
+              PLANTS.filter((p) => group === "all" || p.group === group).map(
+                (p) =>
+                  card(
+                    p.name,
+                    SPRITES[p.id],
+                    p.icon,
+                    `Выручка: ${p.amount * (getItemConfig(p.itemId)?.sellGold ?? 0)}\nГотовность: ${p.timeSec / 3600} ч\nОпыт: ${p.xp}`,
+                    p.costGold,
+                    store.gold >= p.costGold,
+                    () => {
+                      if (store.startPlacement(p.id)) closeModal();
+                    },
+                  ),
+              ),
+          })),
+        },
+        {
+          label: "Постройки",
+          sub: GROUPS.filter(([kind]) =>
+            BUILDINGS.some((b) => b.kind === kind),
+          ).map(([kind, label]) => ({ label, render: buildings(kind) })),
+        },
+      ],
+      headerExtra,
+    );
+  };
   const close = (): void => {
     if (isModalOpen("shop")) closeModal();
   };
   const toggle = (): void => (isModalOpen("shop") ? close() : open());
+
+  store.subscribe(() => {
+    if (isModalOpen("shop")) {
+      syncHeader();
+      refreshModal();
+    }
+  });
 
   store.subscribe(() => {
     if (isModalOpen("shop")) refreshModal();
