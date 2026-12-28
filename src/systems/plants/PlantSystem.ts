@@ -1,6 +1,6 @@
-import { getPlantConfig } from "../data/plants";
-import type { GameStore } from "../state/GameStore";
-import type { WorldBuilding } from "../state/types";
+import { getPlantConfig } from "../../data/plants";
+import type { GameStore } from "../../state/GameStore";
+import type { WorldBuilding } from "../../state/types";
 
 export function getPlantStage(b: WorldBuilding): "growing" | "ripe" {
   const p = getPlantConfig(b.configId);

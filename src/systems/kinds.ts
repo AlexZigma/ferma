@@ -4,9 +4,9 @@ import { getCropConfig } from "../data/crops";
 import { getPlantConfig } from "../data/plants";
 import { getRecipeConfig } from "../data/recipes";
 import type { WorldBuilding } from "../state/types";
-import { getAnimalStage } from "./AnimalSystem";
-import { getFactoryStage } from "./FactorySystem";
-import { getPlotStage } from "./PlotSystem";
+import { getAnimalStage } from "./animals/AnimalSystem";
+import { getFactoryStage } from "./factories/FactorySystem";
+import { getPlotStage } from "./plots/PlotSystem";
 
 export interface Timer {
   start: number;

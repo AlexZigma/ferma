@@ -2,9 +2,9 @@ import { getBuildingConfig } from "../data/buildings";
 import type { GameStore } from "../state/GameStore";
 import type { WorldBuilding } from "../state/types";
 import { enqueue, queuePosition } from "../systems/actionQueue";
-import { getAnimalStage } from "../systems/AnimalSystem";
-import { getFactoryStage } from "../systems/FactorySystem";
-import { getPlotStage } from "../systems/PlotSystem";
+import { getAnimalStage } from "../systems/animals/AnimalSystem";
+import { getFactoryStage } from "../systems/factories/FactorySystem";
+import { getPlotStage } from "../systems/plots/PlotSystem";
 import type { Panels } from "./panels";
 
 const CLICKS = {

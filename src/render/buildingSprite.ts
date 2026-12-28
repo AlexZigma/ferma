@@ -1,10 +1,10 @@
 import { getBuildingConfig, type BuildingConfig } from "../data/buildings";
 import type { WorldBuilding } from "../state/types";
 import { KINDS } from "../systems/kinds";
-import { getPlotStage } from "../systems/PlotSystem";
+import { getPlotStage } from "../systems/plots/PlotSystem";
 import { compareByDepth } from "./buildingHitTest";
-import type { Camera } from "./Camera";
-import { gridToWorld } from "./iso";
+import type { Camera } from "../engine/Camera";
+import { gridToWorld } from "../engine/iso";
 import { getSprite } from "./sprites";
 
 export function spriteKeys(b: WorldBuilding, cfg: BuildingConfig): string[] {

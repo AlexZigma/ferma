@@ -1,6 +1,6 @@
-import { BuildingConfig } from "../data/buildings";
-import { getCropConfig } from "../data/crops";
-import { WorldBuilding } from "../state/GameStore";
+import { BuildingConfig } from "../../data/buildings";
+import { getCropConfig } from "../../data/crops";
+import { WorldBuilding } from "../../state/GameStore";
 
 export type PlotVisualStage =
   | "unplowed"

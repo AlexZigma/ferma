@@ -1,6 +1,6 @@
 import { SURFACES } from "../data/surfaces";
-import type { Camera } from "./Camera";
-import { gridToWorld } from "./iso";
+import type { Camera } from "../engine/Camera";
+import { gridToWorld } from "../engine/iso";
 import { getSprite } from "./sprites";
 
 const R = 0.4; // радиус скругления в долях клетки

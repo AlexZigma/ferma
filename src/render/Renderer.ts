@@ -3,13 +3,13 @@ import { BuildingConfig, getBuildingConfig } from "../data/buildings";
 import { getItemConfig } from "../data/items";
 import { getPlantConfig } from "../data/plants";
 import { WorldBuilding } from "../state/types";
-import { getAnimalStage, getAnimalVisualConfig } from "../systems/AnimalSystem";
+import { getAnimalStage, getAnimalVisualConfig } from "../systems/animals/AnimalSystem";
 import {
   getFactoryStage,
   getFactoryVisualConfig,
-} from "../systems/FactorySystem";
-import { getPlantStage } from "../systems/PlantSystem";
-import { getPlotStage, getPlotVisualConfig } from "../systems/PlotSystem";
+} from "../systems/factories/FactorySystem";
+import { getPlantStage } from "../systems/plants/PlantSystem";
+import { getPlotStage, getPlotVisualConfig } from "../systems/plots/PlotSystem";
 import { drawAction } from "./actionOverlay";
 import { compareByDepth } from "./buildingHitTest";
 import {
@@ -19,10 +19,10 @@ import {
   drawGhostSprite,
 } from "./buildingSprite";
 import { drawBuilding } from "./BuildingVisuals";
-import { Camera } from "./Camera";
+import { Camera } from "../engine/Camera";
 import { drawSurfaces } from "./drawSurfaces";
 import { drawHoverHint, HoverHint } from "./HoverHint";
-import { gridToWorld } from "./iso";
+import { gridToWorld } from "../engine/iso";
 import { drawProgressBar } from "./ProgressBars";
 import { drawTile } from "./tiles";
 

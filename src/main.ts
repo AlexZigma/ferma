@@ -1,4 +1,4 @@
-import { Engine } from "./core/Engine";
+import { Engine } from "./app/Engine";
 import "./style-panels.css";
 import "./style.css";
 

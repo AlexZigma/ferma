@@ -1,5 +1,5 @@
-import { getBuildingConfig } from "../data/buildings";
-import type { GameStore } from "../state/GameStore";
+import { getBuildingConfig } from "../../data/buildings";
+import type { GameStore } from "../../state/GameStore";
 
 export function getCapacity(store: GameStore): number {
   const barns = store.buildings.filter(

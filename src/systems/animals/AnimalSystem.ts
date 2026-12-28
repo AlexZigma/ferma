@@ -1,6 +1,6 @@
-import { getAnimalConfig } from "../data/animals";
-import { BuildingConfig } from "../data/buildings";
-import { WorldBuilding } from "../state/types";
+import { getAnimalConfig } from "../../data/animals";
+import { BuildingConfig } from "../../data/buildings";
+import { WorldBuilding } from "../../state/types";
 
 export type AnimalStage = "empty" | "hungry" | "producing" | "ready";
 

@@ -1,7 +1,7 @@
-import { getBuildingConfig } from "../data/buildings";
-import type { GameStore } from "../state/GameStore";
-import type { WorldBuilding } from "../state/types";
-import { removeFromQueue } from "./actionQueue";
+import { getBuildingConfig } from "../../data/buildings";
+import type { GameStore } from "../../state/GameStore";
+import type { WorldBuilding } from "../../state/types";
+import { removeFromQueue } from "../actionQueue";
 
 export function startPlacement(this: GameStore, configId: string): boolean {
   const cfg = getBuildingConfig(configId);

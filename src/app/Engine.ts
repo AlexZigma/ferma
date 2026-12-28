@@ -1,18 +1,18 @@
-import { handleBuildingClick } from "../app/clicks";
-import { computeHint } from "../app/hint";
-import { createPanels, Panels } from "../app/panels";
+import { handleBuildingClick } from "./clicks";
+import { computeHint } from "./hint";
+import { createPanels, Panels } from "./panels";
 import { getBuildingConfig } from "../data/buildings";
 import { GameStore } from "../state/GameStore";
 import { updateQueue } from "../systems/actionQueue";
-import { getRefund } from "../systems/placement";
+import { getRefund } from "../systems/field/placement";
 import { openContextMenu } from "../ui/ContextMenu";
-import { Camera } from "./Camera";
-import { HoverHint } from "./HoverHint";
-import { attachInputHandlers } from "./InputHandler";
-import { PlacementPreview, Renderer } from "./Renderer";
-import { findBuildingAtGrid } from "./buildingHitTest";
-import { findSpriteAt } from "./buildingSprite";
-import { worldToGrid } from "./iso";
+import { Camera } from "../engine/Camera";
+import { HoverHint } from "../render/HoverHint";
+import { attachInputHandlers } from "../engine/InputHandler";
+import { PlacementPreview, Renderer } from "../render/Renderer";
+import { findBuildingAtGrid } from "../render/buildingHitTest";
+import { findSpriteAt } from "../render/buildingSprite";
+import { worldToGrid } from "../engine/iso";
 
 export class Engine {
   private canvas: HTMLCanvasElement;

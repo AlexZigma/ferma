@@ -1,4 +1,4 @@
-import { Camera } from "./Camera";
+import { Camera } from "../engine/Camera";
 
 export interface HoverHint {
   worldX: number;

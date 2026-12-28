@@ -1,6 +1,6 @@
-import type { Camera } from "./Camera";
+import type { Camera } from "../engine/Camera";
 import { getSprite } from "./sprites";
-import { gridToWorld, TILE_HEIGHT, TILE_WIDTH } from "./iso";
+import { gridToWorld, TILE_HEIGHT, TILE_WIDTH } from "../engine/iso";
 
 export function drawTile(
   ctx: CanvasRenderingContext2D,

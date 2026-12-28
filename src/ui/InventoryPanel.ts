@@ -1,6 +1,6 @@
 import { getItemConfig } from "../data/items";
 import { GameStore } from "../state/GameStore";
-import { getCapacity, getUsed } from "../systems/storage";
+import { getCapacity, getUsed } from "../systems/economy/storage";
 
 export interface InventoryPanelHandle {
   root: HTMLElement;

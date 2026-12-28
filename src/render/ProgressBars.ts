@@ -1,8 +1,8 @@
 import { BuildingConfig } from "../data/buildings";
 import { WorldBuilding } from "../state/types";
 import { formatLeft, getProgress } from "../systems/Progress";
-import { Camera } from "./Camera";
-import { gridToWorld } from "./iso";
+import { Camera } from "../engine/Camera";
+import { gridToWorld } from "../engine/iso";
 
 export function drawProgressBar(
   ctx: CanvasRenderingContext2D,

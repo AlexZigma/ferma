@@ -1,6 +1,6 @@
-import { getCropConfig } from "../data/crops";
-import type { GameStore } from "../state/GameStore";
-import { ensureRoom } from "./storage";
+import { getCropConfig } from "../../data/crops";
+import type { GameStore } from "../../state/GameStore";
+import { ensureRoom } from "../economy/storage";
 
 export function plowPlot(this: GameStore, buildingId: string): boolean {
   const b = this.buildings.find((x) => x.id === buildingId);

@@ -1,7 +1,7 @@
-import { getBuildingConfig } from "../data/buildings";
-import { getRecipeConfig } from "../data/recipes";
-import type { GameStore } from "../state/GameStore";
-import { ensureRoom } from "./storage";
+import { getBuildingConfig } from "../../data/buildings";
+import { getRecipeConfig } from "../../data/recipes";
+import type { GameStore } from "../../state/GameStore";
+import { ensureRoom } from "../economy/storage";
 
 export function startCraft(
   this: GameStore,

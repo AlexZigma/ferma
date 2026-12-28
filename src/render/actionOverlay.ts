@@ -1,8 +1,8 @@
 import type { BuildingConfig } from "../data/buildings";
 import type { WorldBuilding } from "../state/types";
 import { ACTIONS, currentAction, queuePosition } from "../systems/actionQueue";
-import type { Camera } from "./Camera";
-import { gridToWorld } from "./iso";
+import type { Camera } from "../engine/Camera";
+import { gridToWorld } from "../engine/iso";
 
 export function drawAction(
   ctx: CanvasRenderingContext2D,

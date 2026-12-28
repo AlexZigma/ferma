@@ -1,7 +1,7 @@
-import { getAnimalConfig } from "../data/animals";
-import { getBuildingConfig } from "../data/buildings";
-import type { GameStore } from "../state/GameStore";
-import { ensureRoom } from "./storage";
+import { getAnimalConfig } from "../../data/animals";
+import { getBuildingConfig } from "../../data/buildings";
+import type { GameStore } from "../../state/GameStore";
+import { ensureRoom } from "../economy/storage";
 
 export function buyAnimal(
   this: GameStore,

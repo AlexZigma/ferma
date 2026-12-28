@@ -1,6 +1,6 @@
-import { BuildingConfig } from "../data/buildings";
-import { getRecipeConfig } from "../data/recipes";
-import { WorldBuilding } from "../state/types";
+import { BuildingConfig } from "../../data/buildings";
+import { getRecipeConfig } from "../../data/recipes";
+import { WorldBuilding } from "../../state/types";
 
 export type FactoryStage = "idle" | "crafting" | "ready";
 

@@ -1,23 +1,23 @@
 import { getBuildingConfig } from "../data/buildings";
-import { gridToWorld } from "../core/iso";
-import type { HoverHint } from "../core/HoverHint";
+import { gridToWorld } from "../engine/iso";
+import type { HoverHint } from "../render/HoverHint";
 import type { GameStore } from "../state/GameStore";
 import type { WorldBuilding } from "../state/types";
 import {
   getAnimalHint,
   getAnimalStage,
   getAnimalVisualConfig,
-} from "../systems/AnimalSystem";
+} from "../systems/animals/AnimalSystem";
 import {
   getFactoryHint,
   getFactoryStage,
   getFactoryVisualConfig,
-} from "../systems/FactorySystem";
+} from "../systems/factories/FactorySystem";
 import {
   getPlotHint,
   getPlotStage,
   getPlotVisualConfig,
-} from "../systems/PlotSystem";
+} from "../systems/plots/PlotSystem";
 
 export function computeHint(
   store: GameStore,

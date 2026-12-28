@@ -1,6 +1,6 @@
-import { getBuildingConfig } from "../data/buildings";
-import { SURFACES } from "../data/surfaces";
-import type { GameStore } from "../state/GameStore";
+import { getBuildingConfig } from "../../data/buildings";
+import { SURFACES } from "../../data/surfaces";
+import type { GameStore } from "../../state/GameStore";
 
 export function startBrush(this: GameStore, id: string): void {
   this.brush = id;

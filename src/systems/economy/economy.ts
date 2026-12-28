@@ -1,6 +1,6 @@
-import { getItemConfig } from "../data/items";
-import { getNextExpansion } from "../data/map";
-import type { GameStore } from "../state/GameStore";
+import { getItemConfig } from "../../data/items";
+import { getNextExpansion } from "../../data/map";
+import type { GameStore } from "../../state/GameStore";
 
 export function addGold(this: GameStore, n: number): void {
   this.gold += n;
