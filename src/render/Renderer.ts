@@ -11,6 +11,8 @@ import {
 import { getPlantStage } from "../systems/plants/PlantSystem";
 import { getPlotStage, getPlotVisualConfig } from "../systems/plots/PlotSystem";
 import { drawAction } from "./actionOverlay";
+import { drawFarmer } from "./farmerSprite";
+import { getFarmer } from "../systems/farmer/farmer";
 import { compareByDepth } from "./buildingHitTest";
 import {
   drawBuildingSprite,
@@ -79,9 +81,18 @@ export class Renderer {
     drawSurfaces(ctx, this.camera, this.surfaces, mapSize, cw, ch);
 
     const sorted = [...buildings].sort(compareByDepth);
+    const farmer = getFarmer(mapSize);
+    let farmerDrawn = false;
+    const drawFarmerOnce = () => {
+      if (farmerDrawn) return;
+      farmerDrawn = true;
+      drawFarmer(ctx, this.camera, cw, ch, farmer);
+    };
     for (const b of sorted) {
       const baseCfg = getBuildingConfig(b.configId);
       if (!baseCfg) continue;
+      if (b.gx + b.gy + (baseCfg.width + baseCfg.height) / 2 > farmer.gx + farmer.gy)
+        drawFarmerOnce();
       const cfg = this.getVisualConfigFor(b, baseCfg);
       if (
         !drawBuildingSprite(
@@ -117,6 +128,8 @@ export class Renderer {
         if (icon) this.drawEmoji(ctx, b, cfg, icon, cw, ch);
       }
     }
+
+    drawFarmerOnce();
 
     // Отдельным проходом, чтобы соседние здания не перекрывали бары.
     for (const b of sorted) {

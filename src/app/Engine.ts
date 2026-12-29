@@ -4,6 +4,7 @@ import { createPanels, Panels } from "./panels";
 import { getBuildingConfig } from "../data/buildings";
 import { GameStore } from "../state/GameStore";
 import { updateQueue } from "../systems/actionQueue";
+import { updateFarmer } from "../systems/farmer/farmer";
 import { getRefund } from "../systems/field/placement";
 import { openContextMenu } from "../ui/ContextMenu";
 import { Camera } from "../engine/Camera";
@@ -52,6 +53,7 @@ export class Engine {
     this.renderer.surfaces = this.store.surfaces;
 
     updateQueue();
+    updateFarmer(this.store.buildings);
     this.renderer.hovered = null;
 
     const cw = this.canvas.clientWidth || window.innerWidth;

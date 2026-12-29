@@ -7,7 +7,7 @@ export type ActionType =
   | "craft"
   | "animal";
 
-const sec = 0.1;
+const sec = 1;
 
 export const ACTIONS: Record<ActionType, { label: string; sec: number }> = {
   plow: { label: "Вспашка", sec: 3 * sec },
