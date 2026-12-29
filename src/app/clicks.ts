@@ -6,13 +6,14 @@ import { getAnimalStage } from "../systems/animals/AnimalSystem";
 import { getFactoryStage } from "../systems/factories/FactorySystem";
 import { getPlotStage } from "../systems/plots/PlotSystem";
 import type { Panels } from "./panels";
+import { getPlantStage } from "../systems/plants/PlantSystem";
 
 const CLICKS = {
   plot: handlePlotClick,
   factory: handleFactoryClick,
   pen: handlePenClick,
   plant: (b: WorldBuilding, store: GameStore) =>
-    enqueue("harvest", b.id, () => store.harvestPlant(b.id)),
+    getPlantStage(b) === "ripe" ? enqueue("harvest", b.id, () => store.harvestPlant(b.id)) : undefined,
 };
 
 export function handleBuildingClick(
